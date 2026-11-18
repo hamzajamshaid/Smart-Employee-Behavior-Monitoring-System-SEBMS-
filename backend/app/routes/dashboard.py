@@ -38,6 +38,19 @@ def _period_start(period):
     return None  # 'all'
 
 
+def _date_window(period):
+    """(start, end) dates. A custom range from date_from/date_to overrides the period. end is exclusive."""
+    from_d = request.args.get('date_from')
+    to_d = request.args.get('date_to')
+    if from_d and to_d:
+        try:
+            return (datetime.strptime(from_d, '%Y-%m-%d').date(),
+                    datetime.strptime(to_d, '%Y-%m-%d').date() + timedelta(days=1))
+        except ValueError:
+            pass
+    return _period_start(period), None
+
+
 def _valid_scores(session):
     # 'scored' rows, plus legacy seed rows that have no status (kept as valid data)
     q = session.query(BehavioralScore).filter(
@@ -70,11 +83,13 @@ def dashboard_summary():
     try:
         period = request.args.get('period', 'week')
         employee_id = _scoped_employee_id()
-        start = _period_start(period)
+        start, end = _date_window(period)
 
         query = _valid_scores(session)
         if start:
             query = query.filter(BehavioralScore.date >= start)
+        if end:
+            query = query.filter(BehavioralScore.date < end)
         if employee_id:
             query = query.filter(BehavioralScore.employee_id == employee_id)
         scores = query.all()
@@ -83,11 +98,22 @@ def dashboard_summary():
             BehavioralScore.score_status == 'insufficient_signals')
         if start:
             insufficient = insufficient.filter(BehavioralScore.date >= start)
+        if end:
+            insufficient = insufficient.filter(BehavioralScore.date < end)
         if employee_id:
             insufficient = insufficient.filter(BehavioralScore.employee_id == employee_id)
 
+        total_q = session.query(Interaction)
+        if start:
+            total_q = total_q.filter(Interaction.start_timestamp >= start)
+        if end:
+            total_q = total_q.filter(Interaction.start_timestamp < end)
+        if employee_id:
+            total_q = total_q.filter(Interaction.employee_id == employee_id)
+
         return jsonify({
             'period': period,
+            'total_sessions': total_q.count(),
             'total_interactions': len(scores),
             'insufficient_signal_count': insufficient.count(),
             'avg_unified_score': _avg([s.unified_score for s in scores]),
@@ -129,11 +155,13 @@ def dashboard_interactions():
     try:
         period = request.args.get('period', 'week')
         employee_id = _scoped_employee_id()
-        start = _period_start(period)
+        start, end = _date_window(period)
 
         query = session.query(Interaction)
         if start:
             query = query.filter(Interaction.start_timestamp >= start)
+        if end:
+            query = query.filter(Interaction.start_timestamp < end)
         if employee_id:
             query = query.filter(Interaction.employee_id == employee_id)
         limit = max(1, min(request.args.get('limit', 200, type=int) or 200, 1000))

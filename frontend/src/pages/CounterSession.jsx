@@ -232,7 +232,7 @@ export default function CounterSession() {
   const cap = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
 
   return (
-    <div style={{ maxWidth: 1100, margin: '0 auto', padding: 24 }}>
+    <div style={{ maxWidth: 'none', margin: 0, padding: 24 }}>
       <div style={{ display: 'flex', alignItems: 'center', height: 121, boxSizing: 'border-box', padding: '0 30px', margin: '-24px -24px 24px', background: '#e8f1f5', borderTop: '1px solid #0c2340', borderBottom: '1px solid #0c2340' }}>
         <h1 style={{ fontSize: 32, fontWeight: 800, color: '#0c2340', margin: 0, lineHeight: 1.1, display: 'flex', alignItems: 'center' }}><img src="/icons/nav/counter-dark.png" alt="" style={{ width: 30, height: 30, marginRight: 10 }} />Counter session</h1>
       </div>
@@ -243,7 +243,7 @@ export default function CounterSession() {
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1fr)', gap: 20, alignItems: 'start' }}>
         <div>
           <div style={{ position: 'relative' }}>
-            <video ref={videoRef} autoPlay muted playsInline style={{ width: '100%', borderRadius: 8, background: '#000', display: 'block' }} />
+            <video ref={videoRef} autoPlay muted playsInline style={{ width: '100%', borderRadius: 8, background: '#000', display: 'block', transform: 'scaleX(-1)' }} />
             <div style={{ position: 'absolute', top: 12, left: 12, display: 'flex', gap: 8 }}>
               <span style={pill('#dc2626')}>● LIVE</span>
               <span style={pill(employeePresent ? '#16a34a' : '#6b7280')}>{faceError ? 'FACE CHECK OFF' : employeePresent ? 'EMPLOYEE PRESENT' : 'EMPLOYEE ABSENT'}</span>

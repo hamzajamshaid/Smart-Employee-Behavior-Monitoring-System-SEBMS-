@@ -8,7 +8,8 @@ logger = logging.getLogger(__name__)
 
 batch_bp = Blueprint('batch', __name__)
 
-celery = Celery('sebms', broker=os.getenv('REDIS_URL', 'redis://localhost:6379/0'))
+REDIS = os.getenv('REDIS_URL', 'redis://localhost:6379/0')
+celery = Celery('sebms', broker=REDIS, backend=REDIS)
 
 @batch_bp.route('/batch/trigger', methods=['POST'])
 @jwt_required()
