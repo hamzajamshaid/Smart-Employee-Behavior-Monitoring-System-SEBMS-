@@ -139,7 +139,8 @@ def explain_alert(alert_id):
 
         weights = scoring_weights_fraction(session)
         th = load_thresholds(session)
-        low_cut = ALERT_SENSITIVITY_THRESHOLDS.get(load_settings(session).get('alertSensitivity', 'medium'), 60)
+        from app.services.scoring_weights import load_thresholds
+        low_cut = load_thresholds(session)['unifiedScoreMin']
         labels = {'presence': 'Presence', 'emotion': 'Expression', 'response': 'Response time',
                   'feedback': 'Customer rating', 'voice': 'Voice'}
         fields = {'presence': 'presence_score', 'emotion': 'emotion_score', 'response': 'response_score',

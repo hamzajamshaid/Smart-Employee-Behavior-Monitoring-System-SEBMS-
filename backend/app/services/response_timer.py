@@ -1,7 +1,5 @@
 from datetime import datetime
 
-RESPONSE_THRESHOLD_SECONDS = 15.0  # experimental; to be validated in Phase 8
-
 
 def _parse(value):
     if value is None or isinstance(value, datetime):
@@ -12,22 +10,22 @@ def _parse(value):
 def compute_response_time(arrival_at, response_at) -> dict:
     """
     Response time = response_at - arrival_at.
-    Never returns 0 for missing data.
+    Never returns 0 for missing data. The limit is applied in scoring and alerts
+    from Settings, not here.
     """
     arrival = _parse(arrival_at)
     response = _parse(response_at)
 
     if arrival is None or response is None:
         return {'status': 'missing_event', 'response_seconds': None,
-                'is_acceptable': None, 'error': 'arrival or response event not recorded'}
+                'error': 'arrival or response event not recorded'}
 
     seconds = (response - arrival).total_seconds()
     if seconds < 0:
         return {'status': 'invalid_order', 'response_seconds': None,
-                'is_acceptable': None, 'error': 'response recorded before arrival'}
+                'error': 'response recorded before arrival'}
 
-    return {'status': 'ok', 'response_seconds': round(seconds, 2),
-            'is_acceptable': seconds <= RESPONSE_THRESHOLD_SECONDS, 'error': None}
+    return {'status': 'ok', 'response_seconds': round(seconds, 2), 'error': None}
 
 
 class ResponseTimer:

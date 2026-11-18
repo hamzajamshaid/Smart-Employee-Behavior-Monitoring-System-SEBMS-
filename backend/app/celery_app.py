@@ -31,7 +31,7 @@ celery_app.conf.update(
         },
         'process-daily-interactions': {
             'task': 'app.pipelines.behavioral_processor.process_daily_interactions',
-            'schedule': crontab(hour=0, minute=0),  # every day at 00:00 UTC
+            'schedule': crontab(minute=0),  # every hour; the task runs only when the Settings interval has elapsed
         },
     },
 )

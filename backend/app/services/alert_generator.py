@@ -6,23 +6,28 @@ from app.models import Alert
 
 logger = logging.getLogger(__name__)
 
-# Unified-score threshold for each Settings sensitivity level
-ALERT_SENSITIVITY_THRESHOLDS = {'low': 50, 'medium': 60, 'high': 75}
+# Thresholds that can be switched off in Settings. The unified score is always on.
+TOGGLEABLE_THRESHOLDS = ('presenceTarget', 'responseTimeLimit', 'emotionPositiveRatio', 'feedbackMinimum')
+
+
+def threshold_enabled(session):
+    """On/off flag for each toggleable threshold, from Settings. Missing flags default to on."""
+    from app.services.scoring_weights import load_settings
+    saved = load_settings(session).get('thresholdEnabled') or {}
+    return {k: bool(saved.get(k, True)) for k in TOGGLEABLE_THRESHOLDS}
 
 
 class AlertGenerator:
-    """Generate alerts based on behavioral scores.
-    Rule 1: unified score below the sensitivity threshold -> 'Low Score' alert.
-    Rule 2: each Detection Threshold breached in a session -> its own alert
-            (Low Presence, Slow Response, Low Expression, Low Rating), once per session."""
+    """Creates one alert per breached threshold per session.
+    Unified score below its minimum -> 'Low Score'.
+    Each enabled threshold breached in a session -> its own alert, once per session."""
 
     def __init__(self, session: Session):
         self.session = session
         self.alerts_created = 0
 
     def check_and_create_alerts(self, employee_id: int, unified_score: float,
-                                threshold: float = ALERT_SENSITIVITY_THRESHOLDS['medium'],
-                                interaction_id=None) -> dict:
+                                threshold: float, interaction_id=None) -> dict:
         try:
             if unified_score < threshold:
                 alert = Alert(
@@ -44,18 +49,20 @@ class AlertGenerator:
             return {'alerts_created': 0, 'error': str(e)}
 
     def check_threshold_alerts(self, employee_id, session_at, presence, emotion,
-                               response_seconds, star_rating, thresholds, interaction_id=None) -> dict:
+                               response_seconds, star_rating, thresholds, interaction_id=None,
+                               enabled=None) -> dict:
+        enabled = enabled or {k: True for k in TOGGLEABLE_THRESHOLDS}
         checks = []
-        if presence is not None and presence < thresholds['presenceTarget']:
+        if enabled['presenceTarget'] and presence is not None and presence < thresholds['presenceTarget']:
             checks.append(('Low Presence',
                            f"Presence {presence:.1f} below target {thresholds['presenceTarget']:g}"))
-        if response_seconds is not None and response_seconds > thresholds['responseTimeLimit']:
+        if enabled['responseTimeLimit'] and response_seconds is not None and response_seconds > thresholds['responseTimeLimit']:
             checks.append(('Slow Response',
                            f"Response {response_seconds:.1f}s above limit {thresholds['responseTimeLimit']:g}s"))
-        if emotion is not None and emotion < thresholds['emotionPositiveRatio']:
+        if enabled['emotionPositiveRatio'] and emotion is not None and emotion < thresholds['emotionPositiveRatio']:
             checks.append(('Low Expression',
                            f"Expression {emotion:.1f} below ratio {thresholds['emotionPositiveRatio']:g}"))
-        if star_rating is not None and star_rating < thresholds['feedbackMinimum']:
+        if enabled['feedbackMinimum'] and star_rating is not None and star_rating < thresholds['feedbackMinimum']:
             checks.append(('Low Rating',
                            f"Rating {star_rating:g} stars below minimum {thresholds['feedbackMinimum']:g}"))
         created = 0

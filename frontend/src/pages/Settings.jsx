@@ -4,6 +4,14 @@ import { Settings as SettingsIcon, Sliders } from 'lucide-react';
 import axios from 'axios';
 import API_BASE from '../config';
 
+const ALERT_ITEMS = [
+  { key: 'unifiedScoreMin', label: 'Unified Score Minimum', description: 'A session with a unified score below this raises a Low Score report', min: '0', max: '100', suffix: '', always: true },
+  { key: 'presenceTarget', label: 'Presence Target (%)', description: 'Presence below this raises a Low Presence report', min: '0', max: '100', suffix: '%' },
+  { key: 'responseTimeLimit', label: 'Response Time Limit (seconds)', description: 'Response slower than this raises a Slow Response report', min: '1', max: '60', suffix: 's' },
+  { key: 'emotionPositiveRatio', label: 'Positive Emotion Ratio (%)', description: 'Expression below this raises a Low Expression report', min: '0', max: '100', suffix: '%' },
+  { key: 'feedbackMinimum', label: 'Minimum Feedback Rating', description: 'Customer rating below this raises a Low Rating report', min: '1', max: '5', suffix: '★' }
+];
+
 export default function Settings() {
   const navigate = useNavigate();
   const token = sessionStorage.getItem('token');
@@ -22,12 +30,18 @@ export default function Settings() {
       voiceEmotion: 10
     },
     detectionThresholds: {
+      unifiedScoreMin: 60,
       presenceTarget: 90,
       responseTimeLimit: 15,
       emotionPositiveRatio: 70,
       feedbackMinimum: 3.5
     },
-    alertSensitivity: 'medium',
+    thresholdEnabled: {
+      presenceTarget: true,
+      responseTimeLimit: true,
+      emotionPositiveRatio: true,
+      feedbackMinimum: true
+    },
     retentionDays: 0,
     batchProcessingInterval: 24
   });
@@ -45,7 +59,12 @@ export default function Settings() {
       setLoading(true);
       const res = await axios.get(`${API_BASE}/api/settings`, { headers });
       if (res.data) {
-        setSettings(prev => ({ ...prev, ...res.data }));
+        setSettings(prev => ({
+          ...prev,
+          ...res.data,
+          detectionThresholds: { ...prev.detectionThresholds, ...(res.data.detectionThresholds || {}) },
+          thresholdEnabled: { ...prev.thresholdEnabled, ...(res.data.thresholdEnabled || {}) }
+        }));
       }
     } catch (err) {
       console.error('Failed to fetch settings:', err);
@@ -78,6 +97,13 @@ export default function Settings() {
     setSettings(prev => ({
       ...prev,
       detectionThresholds: { ...prev.detectionThresholds, [key]: parseFloat(value) || 0 }
+    }));
+  };
+
+  const toggleThreshold = key => {
+    setSettings(prev => ({
+      ...prev,
+      thresholdEnabled: { ...prev.thresholdEnabled, [key]: !prev.thresholdEnabled[key] }
     }));
   };
 
@@ -224,69 +250,48 @@ export default function Settings() {
           )}
         </div>
 
-        {/* Detection Thresholds */}
+        {/* Alert Thresholds */}
         <div style={{ ...cardStyle, marginTop: '24px' }}>
-          <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#0c2340', marginBottom: '20px', marginTop: 0 }}>Detection Thresholds</h3>
-          <p style={{ fontSize: '12px', color: '#666', marginBottom: '16px' }}>Set minimum performance targets and detection limits</p>
+          <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#0c2340', marginBottom: '20px', marginTop: 0 }}>Alert Thresholds</h3>
+          <p style={{ fontSize: '12px', color: '#666', marginBottom: '16px' }}>When a processed session crosses an enabled threshold, a report is created on the Alerts page. The unified score minimum is always on.</p>
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginBottom: '20px' }}>
-            {[
-              { key: 'presenceTarget', label: 'Presence Target (%)', description: 'Minimum acceptable presence rate', min: '0', max: '100', suffix: '%' },
-              { key: 'responseTimeLimit', label: 'Response Time Limit (seconds)', description: 'Maximum acceptable response time', min: '1', max: '60', suffix: 's' },
-              { key: 'emotionPositiveRatio', label: 'Positive Emotion Ratio (%)', description: 'Target positive emotion percentage', min: '0', max: '100', suffix: '%' },
-              { key: 'feedbackMinimum', label: 'Minimum Feedback Rating', description: 'Minimum acceptable customer rating', min: '1', max: '5', suffix: '★' }
-            ].map(item => (
-              <div key={item.key} style={{ background: '#f9fafb', borderRadius: '8px', padding: '16px', border: '1px solid #e8e8e8' }}>
-                <label style={{ ...labelStyle, marginBottom: '12px' }}>{item.label}</label>
-                <p style={{ fontSize: '11px', color: '#999', margin: '0 0 12px 0' }}>{item.description}</p>
-                <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                  <input
-                    type="number"
-                    min={item.min}
-                    max={item.max}
-                    step="0.1"
-                    value={settings.detectionThresholds[item.key]}
-                    onChange={e => updateThreshold(item.key, e.target.value)}
-                    style={{ flex: 1, padding: '10px 12px', border: '1px solid #e8e8e8', borderRadius: '6px', fontSize: '13px', fontWeight: '700', color: '#0c2340' }}
-                  />
-                  <span style={{ fontSize: '12px', fontWeight: '700', color: '#0c2340', minWidth: '20px' }}>{item.suffix}</span>
+            {ALERT_ITEMS.map(item => {
+              const enabled = item.always || settings.thresholdEnabled[item.key];
+              return (
+                <div key={item.key} style={{ background: '#f9fafb', borderRadius: '8px', padding: '16px', border: '1px solid #e8e8e8', opacity: enabled ? 1 : 0.6 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+                    <label style={{ ...labelStyle, marginBottom: 0 }}>{item.label}</label>
+                    {item.always ? (
+                      <span style={{ fontSize: '11px', fontWeight: '700', color: '#0c2340', background: '#e8f1f5', borderRadius: '999px', padding: '4px 10px' }}>Always on</span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => toggleThreshold(item.key)}
+                        aria-pressed={enabled}
+                        style={{ width: '44px', height: '24px', borderRadius: '999px', border: 'none', cursor: 'pointer', position: 'relative', background: enabled ? '#0c2340' : '#d1d5db', transition: 'background 0.15s' }}
+                      >
+                        <span style={{ position: 'absolute', top: '3px', left: enabled ? '23px' : '3px', width: '18px', height: '18px', borderRadius: '50%', background: '#fff', transition: 'left 0.15s' }} />
+                      </button>
+                    )}
+                  </div>
+                  <p style={{ fontSize: '11px', color: '#999', margin: '0 0 12px 0' }}>{item.description}</p>
+                  <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                    <input
+                      type="number"
+                      min={item.min}
+                      max={item.max}
+                      step="0.1"
+                      disabled={!enabled}
+                      value={settings.detectionThresholds[item.key]}
+                      onChange={e => updateThreshold(item.key, e.target.value)}
+                      style={{ flex: 1, padding: '10px 12px', border: '1px solid #e8e8e8', borderRadius: '6px', fontSize: '13px', fontWeight: '700', color: '#0c2340' }}
+                    />
+                    <span style={{ fontSize: '12px', fontWeight: '700', color: '#0c2340', minWidth: '20px' }}>{item.suffix}</span>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Alert Sensitivity */}
-        <div style={{ ...cardStyle, marginTop: '24px' }}>
-          <h3 style={{ fontSize: '18px', fontWeight: '700', color: '#0c2340', marginBottom: '20px', marginTop: 0 }}>Alert Sensitivity</h3>
-          <p style={{ fontSize: '12px', color: '#666', marginBottom: '16px' }}>Configure how aggressively the system triggers alerts</p>
-
-          <div style={{ display: 'flex', gap: '12px' }}>
-            {[
-              { value: 'low', label: 'Low', desc: 'Alert below 50' },
-              { value: 'medium', label: 'Medium', desc: 'Alert below 60' },
-              { value: 'high', label: 'High', desc: 'Alert below 75' }
-            ].map(level => (
-              <button
-                key={level.value}
-                onClick={() => setSettings({ ...settings, alertSensitivity: level.value })}
-                style={{
-                  flex: 1,
-                  padding: '16px',
-                  border: `2px solid ${settings.alertSensitivity === level.value ? '#0c2340' : '#e8e8e8'}`,
-                  background: settings.alertSensitivity === level.value ? '#e8f1f5' : '#fff',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s',
-                  textAlign: 'center'
-                }}
-                onMouseEnter={e => settings.alertSensitivity !== level.value && (e.currentTarget.style.borderColor = '#0c2340', e.currentTarget.style.background = '#f9fafb')}
-                onMouseLeave={e => settings.alertSensitivity !== level.value && (e.currentTarget.style.borderColor = '#e8e8e8', e.currentTarget.style.background = '#fff')}
-              >
-                <p style={{ fontSize: '14px', fontWeight: '700', color: '#0c2340', margin: 0 }}>{level.label}</p>
-                <p style={{ fontSize: '11px', color: '#999', margin: '4px 0 0 0' }}>{level.desc}</p>
-              </button>
-            ))}
+              );
+            })}
           </div>
         </div>
 
@@ -318,29 +323,6 @@ export default function Settings() {
                   {deleting ? 'Deleting...' : 'Delete'}
                 </button>
               </div>
-            </div>
-          </div>
-        </div>
-
-        {/* System Information */}
-        <div style={{ ...cardStyle, marginTop: '24px', background: '#e8f1f5', borderColor: '#cfe0ea' }}>
-          <h3 style={{ fontSize: '16px', fontWeight: '700', color: '#0c2340', marginBottom: '12px', marginTop: 0 }}>System Information</h3>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', fontSize: '13px' }}>
-            <div>
-              <p style={{ color: '#666', fontWeight: '600', margin: '0 0 4px 0' }}>API Base URL</p>
-              <p style={{ color: '#0c2340', fontWeight: '700', margin: 0, wordBreak: 'break-all', fontSize: '12px' }}>{API_BASE}</p>
-            </div>
-            <div>
-              <p style={{ color: '#666', fontWeight: '600', margin: '0 0 4px 0' }}>Environment</p>
-              <p style={{ color: '#10b981', fontWeight: '700', margin: 0 }}>Production</p>
-            </div>
-            <div>
-              <p style={{ color: '#666', fontWeight: '600', margin: '0 0 4px 0' }}>Last Updated</p>
-              <p style={{ color: '#666', margin: 0, fontSize: '12px' }}>{new Date().toLocaleString()}</p>
-            </div>
-            <div>
-              <p style={{ color: '#666', fontWeight: '600', margin: '0 0 4px 0' }}>Version</p>
-              <p style={{ color: '#666', margin: 0, fontSize: '12px' }}>1.0.0</p>
             </div>
           </div>
         </div>

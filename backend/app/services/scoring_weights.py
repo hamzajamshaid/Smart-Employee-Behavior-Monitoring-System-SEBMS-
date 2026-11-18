@@ -1,7 +1,6 @@
 """Admin-configurable scoring weights, shared by the batch and the API."""
 import json
 from sqlalchemy import text
-from app.config.constants import SCORE_WEIGHTS
 
 # Settings page keys -> backend signal keys
 UI_TO_SIGNAL = {
@@ -48,7 +47,7 @@ def scoring_weights_fraction(session):
     ui = {k: float(saved.get(k, DEFAULT_UI_WEIGHTS[k])) for k in DEFAULT_UI_WEIGHTS}
     total = sum(ui.values())
     if total <= 0:
-        return dict(SCORE_WEIGHTS)
+        return {UI_TO_SIGNAL[k]: v / sum(DEFAULT_UI_WEIGHTS.values()) for k, v in DEFAULT_UI_WEIGHTS.items()}
     return {UI_TO_SIGNAL[k]: v / total for k, v in ui.items()}
 
 
@@ -84,7 +83,8 @@ def build_breakdown(signals, weights):
     }
 
 
-DEFAULT_THRESHOLDS = {'presenceTarget': 90, 'responseTimeLimit': 15,
+DEFAULT_THRESHOLDS = {
+    'unifiedScoreMin': 60,'presenceTarget': 90, 'responseTimeLimit': 15,
                        'emotionPositiveRatio': 70, 'feedbackMinimum': 3.5}
 
 

@@ -3,7 +3,7 @@ from datetime import datetime
 from flask import Blueprint, current_app, jsonify, request
 from flask_jwt_extended import jwt_required, get_jwt
 from sqlalchemy import text
-from app.services.scoring_weights import DEFAULT_UI_WEIGHTS, ensure_settings_table, load_settings
+from app.services.scoring_weights import DEFAULT_UI_WEIGHTS, ensure_settings_table, load_settings, load_thresholds
 from app.services.video_retention import delete_videos
 
 settings_bp = Blueprint('settings_api', __name__)
@@ -16,7 +16,6 @@ DEFAULTS = {
     'scoringWeights': dict(DEFAULT_UI_WEIGHTS),
     'detectionThresholds': {'presenceTarget': 90, 'responseTimeLimit': 15,
                             'emotionPositiveRatio': 70, 'feedbackMinimum': 3.5},
-    'alertSensitivity': 'medium',
     'retentionDays': 0,
     'batchProcessingInterval': 24,
 }
@@ -34,7 +33,9 @@ def _merge(saved):
 def get_settings():
     session = current_app.SessionLocal()
     try:
-        return jsonify(_merge(load_settings(session))), 200
+        data = _merge(load_settings(session))
+        data['detectionThresholds'] = load_thresholds(session)
+        return jsonify(data), 200
     finally:
         session.close()
 
@@ -56,9 +57,6 @@ def put_settings():
     if abs(total - 100) > 0.01:
         return jsonify({'error': f'Weights must total 100 (currently {total:g})'}), 400
 
-    sensitivity = data.get('alertSensitivity', DEFAULTS['alertSensitivity'])
-    if sensitivity not in ALERT_LEVELS:
-        return jsonify({'error': 'alertSensitivity must be low, medium or high'}), 400
     try:
         retention = int(data.get('retentionDays', DEFAULTS['retentionDays']))
     except (TypeError, ValueError):
@@ -67,7 +65,6 @@ def put_settings():
         return jsonify({'error': 'retentionDays must be between 0 and 3650'}), 400
 
     data['scoringWeights'] = vals
-    data['alertSensitivity'] = sensitivity
     data['retentionDays'] = retention
     session = current_app.SessionLocal()
     try:

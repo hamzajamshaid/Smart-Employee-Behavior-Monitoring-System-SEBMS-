@@ -1,9 +1,10 @@
+import { useThresholds } from '../hooks/useThresholds';
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import API_BASE from '../config';
 import KPICard from '../components/KPICard';
-import { LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
 
 const COLORS = { 'Ahmed Raza': '#0c2340', 'Sara Khan': '#00a86b', 'Bilal Ahmed': '#ff6b35' };
 const PERIODS = [
@@ -32,6 +33,9 @@ const statusBadge = s => {
   const [c, l] = STATUS_STYLE[s] || ['#999', s || '—'];
   return <span style={{ display: 'inline-block', marginTop: '4px', fontSize: '10px', fontWeight: '700', color: c, border: `1px solid ${c}`, borderRadius: '4px', padding: '1px 6px' }}>{l}</span>;
 };
+const scoreBox = (text, color = '#4b5563', bg = '#f3f4f6') => (
+  <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '64px', height: '28px', borderRadius: '6px', background: bg, color, fontWeight: '600', fontSize: '13px', border: `1px solid ${color}33` }}>{text}</span>
+);
 const clampOrNull = v => (v == null ? null : Math.min(100, Math.max(0, v)));
 const fmtNum = v => (v == null ? '—' : Math.round(v));
 const fmtPct = v => (v == null ? '—' : `${Math.round(v)}%`);
@@ -39,6 +43,7 @@ const fmtSec = v => (v == null ? '—' : `${Number(v).toFixed(1)}s`);
 const fmtStars = v => (v == null ? '—' : `${Number(v).toFixed(1)}★`);
 const mapSummary = d => (d ? {
   total_interactions: d.total_interactions,
+  total_sessions: d.total_sessions,
   insufficient_signal_count: d.insufficient_signal_count,
   unified_score: d.avg_unified_score,
   presence_rate: d.avg_presence,
@@ -58,7 +63,17 @@ const mapInteraction = r => ({
   status: r.processing_status,
 });
 
+const COLOR_OK = '#15803d';
+const COLOR_BAD = '#991b1b';
+const COLOR_NONE = '#4b5563';
+const pickColor = (v, ok) => (v == null || ok == null ? COLOR_NONE : ok ? COLOR_OK : COLOR_BAD);
+const unifiedColor = (v, thr) => pickColor(v, thr && v != null ? v >= thr.unifiedScoreMin : null);
+const presenceColor = (v, thr) => pickColor(v, thr && v != null ? v >= thr.presenceTarget : null);
+const expressionColor = (v, thr) => pickColor(v, thr && v != null ? v >= thr.emotionPositiveRatio : null);
+const responseColor = (v, thr) => pickColor(v, thr && v != null ? v <= thr.responseTimeLimit : null);
+
 export default function EmployeeDashboard() {
+  const thr = useThresholds();
   const navigate = useNavigate();
   const [summary, setSummary] = useState(null);
   const [interactions, setInteractions] = useState([]);
@@ -129,7 +144,6 @@ export default function EmployeeDashboard() {
     fetchData();
   }, [period, dateFrom, dateTo]);
 
-  const voiceColor = (v) => !v ? '#bbb' : v >= 80 ? '#00a86b' : v >= 65 ? '#ff9500' : '#e53935';
 
   return (
     <div style={{ minHeight: '100vh', background: '#f5f8fc' }}>
@@ -188,23 +202,26 @@ export default function EmployeeDashboard() {
 
         {/* KPI Cards */}
         {summary ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '12px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '12px', marginBottom: '12px' }}>
+            <div className="card-hover" style={{ animation: 'fadeIn 0.3s ease-out' }}>
+              <KPICard label="Total interactions" value={`${fmtNum(summary.total_sessions)}`} sub="matches the filters" color="#0c2340" />
+            </div>
             <div className="card-hover" style={{ animation: 'fadeIn 0.3s ease-out' }}>
               <KPICard label="Your Score" value={`${fmtNum(summary.unified_score)}`} sub="out of 100" color="#0c2340" />
             </div>
             <div className="card-hover" style={{ animation: 'fadeIn 0.3s ease-out 0.05s both' }}>
-              <KPICard label="Avg presence score" value={`${fmtNum(summary.presence_rate)}`} sub="average of measured presence scores" color="#00a86b" />
+              <KPICard label="Avg presence score" value={`${fmtNum(summary.presence_rate)}`} sub="avg of measured scores" color="#0c2340" />
             </div>
             <div className="card-hover" style={{ animation: 'fadeIn 0.3s ease-out 0.1s both' }}>
-              <KPICard label="Avg Response" value={`${fmtSec(summary.avg_response)}`} sub="limit: 15s" color="#ff9500" />
+              <KPICard label="Avg Response" value={`${fmtSec(summary.avg_response)}`} sub={`limit: ${thr?.responseTimeLimit ?? '—'}s`} color="#0c2340" />
             </div>
             <div className="card-hover" style={{ animation: 'fadeIn 0.3s ease-out 0.15s both' }}>
-              <KPICard label="Feedback" value={`${fmtStars(summary.feedback)}`} sub="out of 5" color="#9333ea" />
+              <KPICard label="Feedback" value={`${fmtStars(summary.feedback)}`} sub="out of 5" color="#0c2340" />
             </div>
           </div>
         ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '12px' }}>
-            {[1, 2, 3, 4].map(i => <div key={i} style={{ background: '#e8e8e8', borderRadius: '10px', height: '120px' }} />)}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '12px', marginBottom: '12px' }}>
+            {[1, 2, 3, 4, 5].map(i => <div key={i} style={{ background: '#e8e8e8', borderRadius: '10px', height: '120px' }} />)}
           </div>
         )}
 
@@ -212,15 +229,22 @@ export default function EmployeeDashboard() {
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
           {/* Score Trend */}
           <div className="card-hover" style={cardStyle}>
-            <h3 style={{ fontSize: '17px', fontWeight: '700', color: '#0c2340', marginBottom: '14px', marginTop: 0 }}>📈 Your Score Trend</h3>
+            <h3 style={{ fontSize: '17px', fontWeight: '700', color: '#0c2340', marginBottom: '6px', marginTop: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0c2340" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /><polyline points="16 7 22 7 22 13" /></svg>
+              Your Score Trend
+            </h3>
+            <p style={{ fontSize: '12px', color: '#666', margin: '0 0 8px' }}>One point per day: your average score that day, out of 100. Higher is better.</p>
             {trendData.length > 0 ? (
-              <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={trendData} margin={{ top: 5, right: 10, left: -15, bottom: 0 }}>
-                  <XAxis dataKey="date" hide />
-                  <YAxis domain={[50, 100]} fontSize={11} stroke="#ddd" />
-                  <Tooltip contentStyle={{ background: '#fff', border: '2px solid #0c2340', borderRadius: '6px', boxShadow: '0 2px 8px rgba(12,35,64,0.15)', padding: '8px 12px', fontSize: '12px' }} />
-                  <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '12px', color: '#333' }} />
-                  <Line type="linear" dataKey={employeeName} stroke="#0c2340" strokeWidth={2.5} dot={false} />
+              <ResponsiveContainer width="100%" height={320}>
+                <LineChart data={trendData} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
+                  <XAxis dataKey="date" tick={{ fill: '#111827', fontSize: 13 }} tickFormatter={d => d.slice(5)} stroke="#9ca3af" />
+                  <YAxis domain={[0, 100]} ticks={[0, 20, 40, 60, 80, 100]} tick={{ fill: '#111827', fontSize: 13 }} stroke="#9ca3af" />
+                  <Tooltip labelFormatter={l => `Date: ${l}`} formatter={v => [`${Number(v).toFixed(1)} / 100`, 'Daily score']} contentStyle={{ background: '#fff', border: '2px solid #0c2340', borderRadius: '6px', boxShadow: '0 2px 8px rgba(12,35,64,0.15)', padding: '10px 14px', fontSize: '14px', color: '#0c2340' }} />
+                  <Legend wrapperStyle={{ fontSize: '13px', paddingTop: '12px', color: '#0c2340' }} />
+                  {Object.keys(trendData[0] || {}).filter(k => k !== 'date').map((name, i) => (
+                    <Line key={name} type="monotone" dataKey={name} stroke={COLORS[name] || ['#0c2340', '#00a86b', '#ff6b35', '#9333ea'][i % 4]} strokeWidth={2.5} dot={{ r: 4 }} connectNulls />
+                  ))}
                 </LineChart>
               </ResponsiveContainer>
             ) : (
@@ -236,7 +260,7 @@ export default function EmployeeDashboard() {
               <table style={{ width: '100%', fontSize: '12px', borderCollapse: 'collapse' }}>
                 <thead style={{ position: 'sticky', top: 0, background: '#e8f1f5', zIndex: 10 }}>
                   <tr style={{ borderBottom: '2px solid #0c2340' }}>
-                    {['Time', 'Presence score', 'Expression (exp.)', 'Voice (exp.)', 'Response', 'Rating'].map(h => (
+                    {['Session', 'Time', 'Unified', 'Presence score', 'Expression (exp.)', 'Voice (exp.)', 'Response', 'Rating'].map(h => (
                       <th key={h} style={{ textAlign: h === 'Time' ? 'left' : 'center', padding: '10px 8px', color: '#0c2340', fontSize: '11px', fontWeight: '700', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
                         {h}
                       </th>
@@ -252,17 +276,19 @@ export default function EmployeeDashboard() {
                         onMouseEnter={e => e.currentTarget.style.background = '#e8f1f5'} 
                         onMouseLeave={e => e.currentTarget.style.background = idx % 2 === 0 ? '#fafbfc' : '#fff'}
                       >
-                        <td style={{ padding: '10px 8px', color: '#1a1a1a', fontWeight: '600' }}>{i.time || '—'}</td>
-                        <td style={{ padding: '10px 8px', textAlign: 'center', color: '#1a1a1a', fontWeight: '700', fontSize: '13px' }}>{fmtNum(i.presence_score)}<br />{statusBadge(i.status)}</td>
-                        <td style={{ padding: '10px 8px', textAlign: 'center', color: '#555', fontSize: '11px' }}>{fmtPct(i.emotion)}</td>
-                        <td style={{ padding: '10px 8px', textAlign: 'center', color: voiceColor(i.voice), fontWeight: '600', fontSize: '11px' }}>{fmtPct(i.voice)}</td>
-                        <td style={{ padding: '10px 8px', textAlign: 'center', color: '#555', fontSize: '11px' }}>{fmtSec(i.response)}</td>
+                        <td style={{ padding: '10px 8px', color: '#374151', fontWeight: '700' }}>#{i.id}</td>
+                        <td style={{ padding: '10px 8px', color: '#4b5563', fontWeight: '500' }}>{i.time || '—'}</td>
+                        <td style={{ padding: '10px 8px', textAlign: 'center' }}>{scoreBox(fmtNum(i.unified_score), unifiedColor(i.unified_score, thr))}</td>
+                        <td style={{ padding: '10px 8px', textAlign: 'center' }}>{scoreBox(fmtNum(i.presence_score), presenceColor(i.presence_score, thr))}</td>
+                        <td style={{ padding: '10px 8px', textAlign: 'center' }}>{scoreBox(fmtPct(i.emotion), expressionColor(i.emotion, thr))}</td>
+                        <td style={{ padding: '10px 8px', textAlign: 'center' }}>{scoreBox(fmtPct(i.voice), expressionColor(i.voice, thr))}</td>
+                        <td style={{ padding: '10px 8px', textAlign: 'center' }}>{scoreBox(fmtSec(i.response), responseColor(i.response, thr))}</td>
                         <td onClick={() => i.feedback && window.alert('Rating: ' + i.feedback + ' star(s)\n\n' + (i.comment || 'No comment'))} style={{ padding: '10px 8px', textAlign: 'center', color: '#555', fontSize: '11px', cursor: i.feedback ? 'pointer' : 'default', textDecoration: i.feedback ? 'underline' : 'none' }}>{i.feedback ? `${i.feedback}★` : '—'}</td>
                       </tr>
                     ))
                   ) : (
                     <tr>
-                      <td colSpan="6" style={{ padding: '20px', textAlign: 'center', color: '#999', fontSize: '13px' }}>No interactions yet</td>
+                      <td colSpan="8" style={{ padding: '20px', textAlign: 'center', color: '#999', fontSize: '13px' }}>No interactions yet</td>
                     </tr>
                   )}
                 </tbody>

@@ -1,3 +1,4 @@
+import { useThresholds } from '../hooks/useThresholds';
 import ScoreBreakdownModal from '../components/ScoreBreakdownModal'
 import { createPortal } from 'react-dom'
 import { useState, useEffect } from 'react'
@@ -6,7 +7,7 @@ import API_BASE from '../config'
 import KPICard from '../components/KPICard'
 import QRModal from '../components/QRModal'
 import InteractionModal from '../components/InteractionModal'
-import { LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts'
+import { LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts'
 
 const COLORS = { 'Ahmed Raza': '#0c2340', 'Sara Khan': '#00a86b', 'Bilal Ahmed': '#ff6b35' }
 const PERIODS = [{ label: 'Today', value: 'today' }, { label: 'This Week', value: 'week' }, { label: 'This Month', value: 'month' }, { label: 'All time', value: 'all' }, { label: 'Custom', value: 'custom' }]
@@ -37,6 +38,7 @@ const fmtSec = v => (v == null ? '—' : `${Number(v).toFixed(1)}s`);
 const fmtStars = v => (v == null ? '—' : `${Number(v).toFixed(1)}★`);
 const mapSummary = d => (d ? {
   total_interactions: d.total_interactions,
+  total_sessions: d.total_sessions,
   insufficient_signal_count: d.insufficient_signal_count,
   unified_score: d.avg_unified_score,
   presence_rate: d.avg_presence,
@@ -56,7 +58,17 @@ const mapInteraction = r => ({
   status: r.processing_status,
 });
 
+const COLOR_OK = '#15803d';
+const COLOR_BAD = '#991b1b';
+const COLOR_NONE = '#4b5563';
+const pickColor = (v, ok) => (v == null || ok == null ? COLOR_NONE : ok ? COLOR_OK : COLOR_BAD);
+const unifiedColor = (v, thr) => pickColor(v, thr && v != null ? v >= thr.unifiedScoreMin : null);
+const presenceColor = (v, thr) => pickColor(v, thr && v != null ? v >= thr.presenceTarget : null);
+const expressionColor = (v, thr) => pickColor(v, thr && v != null ? v >= thr.emotionPositiveRatio : null);
+const responseColor = (v, thr) => pickColor(v, thr && v != null ? v <= thr.responseTimeLimit : null);
+
 export default function Dashboard() {
+  const thr = useThresholds();
   const [summary, setSummary] = useState(null)
   const [interactions, setInteractions] = useState([])
   const [trendData, setTrendData] = useState([])
@@ -94,9 +106,25 @@ export default function Dashboard() {
     localStorage.setItem('sebms:jobs:v2', JSON.stringify(next))
     return next
   })
+  const recordDuration = (job, elapsed) => {
+    const n = job.total || 1
+    const hist = JSON.parse(localStorage.getItem('sebms:durations') || '[]')
+    localStorage.setItem('sebms:durations', JSON.stringify([...hist, Math.max(1, Math.round(elapsed / 1000 / n))].slice(-10)))
+  }
   const startProcess = async (id) => {
+    const prior = interactions.find(x => x.id === id)?.processing_status
     const taskId = await runBatch([id])
-    if (taskId) updateRunning(prev => ({ ...prev, [id]: { taskId, at: Date.now() } }))
+    if (taskId) updateRunning(prev => ({ ...prev, [id]: { taskId, at: Date.now(), prior } }))
+  }
+  const startBatch = async () => {
+    const ids = interactions.filter(i => ['not_processed', 'failed'].includes(i.processing_status)).map(i => i.id)
+    if (ids.length === 0) {
+      setBatchMsg('No unprocessed sessions to score')
+      setTimeout(() => setBatchMsg(''), 8000)
+      return
+    }
+    const taskId = await runBatch(ids)
+    if (taskId) updateRunning(prev => ({ ...prev, batch: { taskId, at: Date.now(), total: ids.length } }))
   }
   const processButton = (row, small = false) => {
     const id = row.id
@@ -116,30 +144,30 @@ export default function Dashboard() {
     const ids = Object.keys(running)
     if (ids.length === 0) return
     const t = setInterval(async () => {
+      refreshInteractions()
       for (const id of ids) {
-        const row = interactions.find(x => String(x.id) === id)
-        if (Date.now() - running[id].at > 10000 && row && row.processing_status === 'scored') {
-          updateRunning(prev => { const n = { ...prev }; delete n[id]; return n })
+        const job = running[id]
+        if (!job) continue
+        const elapsed = Date.now() - job.at
+        const removeJob = () => updateRunning(prev => { const n = { ...prev }; delete n[id]; return n })
+        if (elapsed > 10 * 60 * 1000) {
+          removeJob()
           continue
         }
-        if (Date.now() - running[id].at > 10 * 60 * 1000) {
-          updateRunning(prev => { const n = { ...prev }; delete n[id]; return n })
-          refreshInteractions()
+        const row = interactions.find(x => String(x.id) === id)
+        if (row && job.prior !== undefined && row.processing_status !== job.prior) {
+          recordDuration(job, elapsed)
+          removeJob()
           continue
         }
         try {
-          const res = await axios.get(`${API_BASE}/api/batch/status/${running[id].taskId}`, { headers })
+          const res = await axios.get(`${API_BASE}/api/batch/status/${job.taskId}`, { headers })
           if (res.data.status === 'SUCCESS' || res.data.status === 'FAILURE') {
-            if (res.data.status === 'SUCCESS') {
-              const took = Math.round((Date.now() - running[id].at) / 1000)
-              const hist = JSON.parse(localStorage.getItem('sebms:durations') || '[]')
-              localStorage.setItem('sebms:durations', JSON.stringify([...hist, took].slice(-10)))
-            }
-            updateRunning(prev => { const n = { ...prev }; delete n[id]; return n })
-            refreshInteractions()
+            if (res.data.status === 'SUCCESS') recordDuration(job, elapsed)
+            removeJob()
           }
         } catch (e) {
-          console.warn('Batch status check failed for session', id, e.message)
+          console.warn('Batch status check failed for', id, e.message)
         }
       }
     }, 3000)
@@ -152,7 +180,7 @@ export default function Dashboard() {
       const token = sessionStorage.getItem('token')
       const res = await axios.post(`${API_BASE}/api/batch/trigger`, { interaction_ids: ids }, { headers: { Authorization: `Bearer ${token}` } })
       taskId = res.data.task_id || null
-      setBatchMsg(ids.length ? `Session #${ids[0]} queued for processing` : 'Batch queued (last 24 hours)')
+      setBatchMsg(ids.length === 1 ? `Session #${ids[0]} queued for processing` : ids.length > 1 ? `${ids.length} unprocessed sessions queued` : 'Batch queued (last 24 hours)')
       ;[10, 30, 60, 120, 180].forEach(sec => setTimeout(refreshInteractions, sec * 1000))
     } catch (e) {
       setBatchMsg('Batch failed: ' + (e.response?.data?.error || e.message))
@@ -168,7 +196,6 @@ export default function Dashboard() {
   const filteredEmployees = employees.filter(e => e.name.toLowerCase().includes(searchQuery.toLowerCase()))
   const selectedEmpName = employees.find(e => e.id === selectedEmp)?.name || 'All Employees'
   const periodLabel = period === 'custom' ? `${dateFrom} to ${dateTo}` : PERIODS.find(p => p.value === period)?.label || 'This Month'
-  const voiceColor = (v) => !v ? '#bbb' : v >= 80 ? '#00a86b' : v >= 65 ? '#ff9500' : '#e53935'
 
   const buildParams = () => {
     let p = period === 'custom' ? '' : `period=${period}`
@@ -307,8 +334,14 @@ export default function Dashboard() {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
           <span style={{ fontSize: '13px', color: '#333', fontWeight: '700' }}>Period:</span>
           {PERIODS.map(p => (<button key={p.value} onClick={() => setPeriod(p.value)} style={btnStyle(period === p.value)}>{p.label}</button>))}
-          <button onClick={() => runBatch([])} style={btnStyle(false)}>▶ Run batch</button>
+          <button onClick={startBatch} disabled={Object.keys(running).length > 0} style={{ ...btnStyle(false), opacity: Object.keys(running).length > 0 ? 0.5 : 1 }}>▶ Run batch</button>
           {batchMsg && <span style={{ fontSize: '12px', color: '#0c2340', fontWeight: 600 }}>{batchMsg}</span>}
+          {running.batch && (() => {
+            const hist = JSON.parse(localStorage.getItem('sebms:durations') || '[]')
+            const per = hist.length ? hist.reduce((a, b) => a + b, 0) / hist.length : 60
+            const left = Math.round(per * running.batch.total - (Date.now() - running.batch.at) / 1000)
+            return <span style={{ fontSize: '12px', color: '#0c2340', fontWeight: 600 }}>{left > 0 ? `Batch running… about ${Math.ceil(left / 60)} min left (${running.batch.total} sessions)` : `Batch running… finishing (${running.batch.total} sessions)`}</span>
+          })()}
           {period === 'custom' && (
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginLeft: '8px' }}>
               <input type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)} style={{ padding: '6px 10px', border: '1px solid #0c2340', borderRadius: '5px', fontSize: '12px', color: '#1a1a1a', background: '#fff' }} />
@@ -330,18 +363,21 @@ export default function Dashboard() {
 
         {/* KPI Cards */}
         {summary ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '12px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '12px', marginBottom: '12px' }}>
+            <div className="card-hover" style={{ animation: 'fadeIn 0.3s ease-out' }}>
+              <KPICard label="Total interactions" value={`${fmtNum(summary.total_sessions)}`} sub="matches the filters" color="#0c2340" />
+            </div>
             <div className="card-hover" style={{ animation: 'fadeIn 0.3s ease-out' }}>
               <KPICard label="Unified Score" value={`${fmtNum(summary.unified_score)}`} sub="out of 100" color="#0c2340" />
             </div>
             <div className="card-hover" style={{ animation: 'fadeIn 0.3s ease-out 0.05s both' }}>
-              <KPICard label="Avg presence score" value={`${fmtNum(summary.presence_rate)}`} sub="average of measured presence scores" color="#00a86b" />
+              <KPICard label="Avg presence score" value={`${fmtNum(summary.presence_rate)}`} sub="avg of measured scores" color="#0c2340" />
             </div>
             <div className="card-hover" style={{ animation: 'fadeIn 0.3s ease-out 0.1s both' }}>
-              <KPICard label="Avg Response" value={`${fmtSec(summary.avg_response)}`} sub="limit: 15s" color="#ff9500" />
+              <KPICard label="Avg Response" value={`${fmtSec(summary.avg_response)}`} sub={`limit: ${thr?.responseTimeLimit ?? '—'}s`} color="#0c2340" />
             </div>
             <div className="card-hover" style={{ animation: 'fadeIn 0.3s ease-out 0.15s both' }}>
-              <KPICard label="Feedback" value={`${fmtStars(summary.feedback)}`} sub="out of 5" color="#9333ea" />
+              <KPICard label="Feedback" value={`${fmtStars(summary.feedback)}`} sub="out of 5" color="#0c2340" />
             </div>
           </div>
         ) : (
@@ -386,15 +422,22 @@ export default function Dashboard() {
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)', gap: '12px', marginTop: '20px', marginBottom: '12px' }}>
           {/* Score Trend */}
           <div className="card-hover" style={cardStyle}>
-            <h3 style={{ fontSize: '17px', fontWeight: '700', color: '#0c2340', marginBottom: '14px', marginTop: 0 }}>📈 Score Trend</h3>
+            <h3 style={{ fontSize: '17px', fontWeight: '700', color: '#0c2340', marginBottom: '6px', marginTop: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0c2340" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17" /><polyline points="16 7 22 7 22 13" /></svg>
+              Score Trend
+            </h3>
+            <p style={{ fontSize: '12px', color: '#666', margin: '0 0 8px' }}>One point per day: the average score that day, out of 100. Higher is better.</p>
             {trendData.length > 0 ? (
-              <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={trendData} margin={{ top: 5, right: 10, left: -15, bottom: 0 }}>
-                  <XAxis dataKey="date" hide />
-                  <YAxis domain={[50, 100]} fontSize={11} stroke="#ddd" />
-                  <Tooltip contentStyle={{ background: '#fff', border: '2px solid #0c2340', borderRadius: '6px', boxShadow: '0 2px 8px rgba(12,35,64,0.15)', padding: '8px 12px', fontSize: '12px' }} />
-                  <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '12px', color: '#333' }} />
-                  {Object.keys(COLORS).map(name => trendData[0]?.[name] !== undefined ? <Line key={name} type="linear" dataKey={name} stroke={COLORS[name]} strokeWidth={2.5} dot={false} /> : null)}
+              <ResponsiveContainer width="100%" height={320}>
+                <LineChart data={trendData} margin={{ top: 10, right: 16, left: 0, bottom: 0 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
+                  <XAxis dataKey="date" tick={{ fill: '#111827', fontSize: 13 }} tickFormatter={d => d.slice(5)} stroke="#9ca3af" />
+                  <YAxis domain={[0, 100]} ticks={[0, 20, 40, 60, 80, 100]} tick={{ fill: '#111827', fontSize: 13 }} stroke="#9ca3af" />
+                  <Tooltip labelFormatter={l => `Date: ${l}`} formatter={v => [`${Number(v).toFixed(1)} / 100`, 'Daily score']} contentStyle={{ background: '#fff', border: '2px solid #0c2340', borderRadius: '6px', boxShadow: '0 2px 8px rgba(12,35,64,0.15)', padding: '10px 14px', fontSize: '14px', color: '#0c2340' }} />
+                  <Legend wrapperStyle={{ fontSize: '13px', paddingTop: '12px', color: '#0c2340' }} />
+                  {Object.keys(trendData[0] || {}).filter(k => k !== 'date').map((name, i) => (
+                    <Line key={name} type="monotone" dataKey={name} stroke={COLORS[name] || ['#0c2340', '#00a86b', '#ff6b35', '#9333ea'][i % 4]} strokeWidth={2.5} dot={{ r: 4 }} connectNulls />
+                  ))}
                 </LineChart>
               </ResponsiveContainer>
             ) : (

@@ -5,7 +5,6 @@ from datetime import datetime, timedelta
 
 from celery import shared_task
 
-from app.config.constants import SCORE_WEIGHTS, ALERT_UNIFIED_SCORE_THRESHOLD
 from app.services.scoring_weights import scoring_weights_fraction, build_breakdown, response_score, load_settings
 from app.services.transcriber import Transcriber
 
@@ -74,9 +73,36 @@ def _release_batch_lock(token):
 
 def _fuse(signals, weights=None):
     """Weighted average over all configured components. Unmeasured components count as 0."""
-    weights = weights or SCORE_WEIGHTS
+    if not weights:
+        raise ValueError('scoring weights missing')
     total_w = sum(weights.values())
     return sum(weights[k] * signals.get(k, 0.0) for k in weights) / total_w
+
+
+def _interval_hours(session):
+    """Batch interval from Settings, in hours."""
+    from app.services.scoring_weights import load_settings
+    return max(1, int(load_settings(session).get('batchProcessingInterval') or 24))
+
+
+def _batch_due(session, interval_h):
+    """True if the last scheduled run is older than the interval (5 minute tolerance for the hourly tick)."""
+    import json
+    from sqlalchemy import text
+    row = session.execute(text("SELECT value_json FROM app_settings WHERE setting_key = 'batch_state'")).first()
+    if not row:
+        return True
+    last = datetime.fromisoformat(json.loads(row[0])['lastRun'])
+    return datetime.utcnow() - last >= timedelta(hours=interval_h) - timedelta(minutes=5)
+
+
+def _mark_batch_run(session):
+    import json
+    from sqlalchemy import text
+    v = json.dumps({'lastRun': datetime.utcnow().isoformat()})
+    session.execute(text("INSERT INTO app_settings (setting_key, value_json) VALUES ('batch_state', :v) "
+                         "ON DUPLICATE KEY UPDATE value_json = :v"), {'v': v})
+    session.commit()
 
 
 @shared_task
@@ -95,11 +121,18 @@ def process_daily_interactions(hours=24, rescore_ids=None):
         from app.services.ml_executor import MLExecutor
         from app.services.sentiment_analyzer import analyze_sentiment
         from app.services.file_manager import get_file_manager
-        from app.services.alert_generator import AlertGenerator, ALERT_SENSITIVITY_THRESHOLDS
+        from app.services.alert_generator import AlertGenerator, threshold_enabled
         from app.services.scoring_weights import load_thresholds
 
         session = app.SessionLocal()
         thresholds = load_thresholds(session)
+        enabled = threshold_enabled(session)
+        if not rescore:  # scheduled run: only when the Settings interval has elapsed
+            if not _batch_due(session, _interval_hours(session)):
+                session.close()
+                _release_batch_lock(lock_token)
+                return {'status': 'not_due'}
+            hours = _interval_hours(session)
         counts = {'scored': 0, 'insufficient_signals': 0, 'no_presence': 0, 'skipped_duplicate': 0, 'failed': 0}
         try:
             cutoff = datetime.utcnow() - timedelta(hours=hours)
@@ -114,8 +147,7 @@ def process_daily_interactions(hours=24, rescore_ids=None):
             logger.info(f"Batch: {len(interactions)} interactions in last {hours}h")
 
             ml = MLExecutor()
-            alert_threshold = ALERT_SENSITIVITY_THRESHOLDS.get(
-                load_settings(session).get('alertSensitivity', 'medium'), 60)
+            alert_threshold = thresholds['unifiedScoreMin']
             transcriber = Transcriber()
             fm = get_file_manager()
             model_version = _emotion_model_version()
@@ -180,7 +212,7 @@ def process_daily_interactions(hours=24, rescore_ids=None):
                         ResponseTimeRecord.interaction_id == it.id).first()
                     if rt is None:
                         rt_res = {'status': 'missing_event', 'response_seconds': None,
-                                  'is_acceptable': None, 'error': 'no response-time record'}
+                                  'error': 'no response-time record'}
                     else:
                         rt_res = compute_response_time(rt.arrival_at, rt.response_at)
                         rt.response_seconds = rt_res['response_seconds']
@@ -250,7 +282,7 @@ def process_daily_interactions(hours=24, rescore_ids=None):
                     AlertGenerator(session).check_threshold_alerts(
                         it.employee_id, row.date, row.presence_score, row.emotion_score,
                         rt_res.get('response_seconds'), fb.star_rating if fb is not None else None, thresholds,
-                        interaction_id=it.id)
+                        interaction_id=it.id, enabled=enabled)
 
                     logger.info(f"Interaction {it.id}: {status} unified={row.unified_score} signals={row.signals_used}")
                 except IntegrityError:
@@ -267,6 +299,8 @@ def process_daily_interactions(hours=24, rescore_ids=None):
             logger.error(f"Batch error: {e}", exc_info=True)
             return {'status': 'error', 'message': str(e), **counts}
         finally:
+            if not rescore:
+                _mark_batch_run(session)
             session.close()
             _release_batch_lock(lock_token)
 
