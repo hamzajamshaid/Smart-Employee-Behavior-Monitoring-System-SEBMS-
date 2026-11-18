@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { QRCodeSVG as QRCode } from 'qrcode.react'
+import { getPublicBase, feedbackLink } from '../utils/publicUrl'
 
 export default function QRModal({ interactionId, onClose }) {
   const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000'
   
   // Generate feedback URL that customer can scan
-  const feedbackUrl = `${window.location.origin}/feedback/${interactionId}`
+  const publicBase = getPublicBase()
+  const feedbackUrl = feedbackLink(publicBase, interactionId) || ''
   
   const downloadQR = () => {
     const qrCanvas = document.querySelector('#qr-code svg')
@@ -83,14 +85,14 @@ export default function QRModal({ interactionId, onClose }) {
           marginBottom: '24px'
         }}>
           <div id="qr-code" style={{ background: '#fff', padding: '12px', borderRadius: '8px', boxShadow: '0 2px 8px rgba(0,0,0,0.08)' }}>
-            <QRCode
+            {publicBase ? <QRCode
               value={feedbackUrl}
               size={280}
               level="H"
               includeMargin={true}
               fgColor="#0c2340"
               bgColor="#ffffff"
-            />
+            /> : <p style={{ color: '#C0392B', fontSize: '13px', fontWeight: '600', margin: '20px 0' }}>Public link not set. Start the tunnel, set VITE_PUBLIC_URL, then reopen this QR code.</p>}
           </div>
           <p style={{ fontSize: '11px', color: '#999', marginTop: '12px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
             Interaction ID: {interactionId}
@@ -110,7 +112,7 @@ export default function QRModal({ interactionId, onClose }) {
           gap: '8px'
         }}>
           <code style={{ fontSize: '11px', color: '#333', wordBreak: 'break-all', margin: 0, flex: 1 }}>
-            {feedbackUrl}
+            {feedbackUrl || 'Public link not set'}
           </code>
           <button
             onClick={() => {

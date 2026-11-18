@@ -157,12 +157,12 @@ export default function Employees() {
 
       {/* Add Form Modal */}
       {showAddForm && <Modal title="Add New Employee" onClose={() => setShowAddForm(false)}>
-        <EmployeeForm formData={formData} setFormData={setFormData} formErrors={formErrors} onSubmit={handleAddEmployee} submitting={submitting} />
+        <EmployeeForm formData={formData} setFormData={setFormData} formErrors={formErrors} onSubmit={handleAddEmployee} submitting={submitting} newPassword={newPassword} setNewPassword={setNewPassword} />
       </Modal>}
 
       {/* Edit Modal */}
       {showEditModal && selectedEmployee && <Modal title="Edit Employee" onClose={() => { setShowEditModal(false); setSelectedEmployee(null); }}>
-        <EmployeeForm formData={formData} setFormData={setFormData} formErrors={formErrors} onSubmit={handleUpdateEmployee} submitting={submitting} isEdit />
+        <EmployeeForm formData={formData} setFormData={setFormData} formErrors={formErrors} onSubmit={handleUpdateEmployee} submitting={submitting} isEdit newPassword={newPassword} setNewPassword={setNewPassword} />
       </Modal>}
 
       {/* Delete Modal */}
@@ -296,7 +296,7 @@ function Modal({ title, onClose, children }) {
   )
 }
 
-function EmployeeForm({ formData, setFormData, formErrors, onSubmit, submitting, isEdit }) {
+function EmployeeForm({ formData, setFormData, formErrors, onSubmit, submitting, isEdit, newPassword, setNewPassword }) {
   return (
     <form onSubmit={onSubmit}>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '16px', marginBottom: '20px' }}>
@@ -304,7 +304,7 @@ function EmployeeForm({ formData, setFormData, formErrors, onSubmit, submitting,
         <FormField label="Counter ID *" type="number" value={formData.counter_id} onChange={(e) => setFormData({...formData, counter_id: e.target.value})} error={formErrors.counter_id} />
         <FormField label="Email" type="email" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} error={formErrors.email} />
         <FormField label="Phone" type="tel" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} />
-        {!showEditModal && <FormField label="Password (optional, blank = auto)" type="text" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} error={formErrors.password} />}
+        {!isEdit && <FormField label="Password (optional, blank = auto)" type="text" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} error={formErrors.password} />}
       </div>
       <div style={{ display: 'flex', gap: '12px', justifyContent: 'flex-end' }}>
         <button type="submit" className="btn-primary" disabled={submitting}>

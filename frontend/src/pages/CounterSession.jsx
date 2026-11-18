@@ -3,6 +3,7 @@ import axios from 'axios';
 import { QRCodeCanvas } from 'qrcode.react';
 import API_BASE from '../config';
 import useFacePresence from '../hooks/useFacePresence';
+import { getPublicBase, feedbackLink } from '../utils/publicUrl';
 
 const ABSENT_HOLD_MS = 10000;
 const POLL_MS = 1000;
@@ -224,7 +225,8 @@ export default function CounterSession() {
     return () => clearInterval(timer);
   }, []);
 
-  const feedbackUrl = interactionId ? `${import.meta.env.VITE_PUBLIC_URL || window.location.origin}/feedback/${interactionId}` : null;
+  const feedbackBase = getPublicBase()
+  const feedbackUrl = feedbackLink(feedbackBase, interactionId)
 
   const pill = (bg) => ({ background: bg, color: '#fff', padding: '4px 10px', borderRadius: 999, fontSize: 12, fontWeight: 700, letterSpacing: 0.5 });
   const cap = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
@@ -255,6 +257,7 @@ export default function CounterSession() {
             </div>
           </div>
           <p style={{ fontWeight: 600 }}>{recording ? '🔴 ' : ''}{status}</p>
+          {interactionId && !feedbackBase && <p style={{ color: '#C0392B', fontWeight: 600 }}>Public link not set. Start the tunnel and check frontend/.env, then save again.</p>}
           {recording && (
             <button
               type="button"

@@ -430,7 +430,7 @@ export default function Dashboard() {
                         <td onClick={() => setSelectedInteraction(i)} style={{ padding: '10px 8px', textAlign: 'center', color: '#0c2340', fontWeight: '700', fontSize: '11px', cursor: 'pointer' }}>#{i.id}</td>
                         <td onClick={() => setSelectedInteraction(i)} style={{ padding: '10px 8px', color: '#1a1a1a', fontWeight: '600', cursor: 'pointer' }}>{i.employee_name || 'N/A'}</td>
                         <td style={{ padding: '10px 8px', textAlign: 'center' }}>
-                          {i.alert ? (<><span style={{ background: '#dc2626', color: '#fff', borderRadius: '4px', padding: '2px 8px', fontSize: '11px', fontWeight: '700' }}>Alert</span>{' '}<button onClick={(e) => { e.stopPropagation(); setNotesFor(i) }} style={{ background: '#fff', color: '#dc2626', border: '1px solid #dc2626', borderRadius: '4px', padding: '2px 8px', fontSize: '11px', cursor: 'pointer' }}>View</button></>) : i.processing_status === 'scored' ? <span style={{ background: '#dcfce7', color: '#15803d', borderRadius: '4px', padding: '2px 8px', fontSize: '11px', fontWeight: '700' }}>✓ All captured</span> : <span style={{ color: '#999', fontSize: '11px' }}>—</span>}
+                          {i.processing_status === 'not_processed' ? <span style={{ color: '#999', fontSize: '11px' }}>Not processed yet</span> : i.alert ? (<><span style={{ background: '#dc2626', color: '#fff', borderRadius: '4px', padding: '2px 8px', fontSize: '11px', fontWeight: '700' }}>Alert</span>{' '}<button onClick={(e) => { e.stopPropagation(); setNotesFor(i) }} style={{ background: '#fff', color: '#dc2626', border: '1px solid #dc2626', borderRadius: '4px', padding: '2px 8px', fontSize: '11px', cursor: 'pointer' }}>View</button></>) : i.processing_status === 'scored' ? <span style={{ background: '#dcfce7', color: '#15803d', borderRadius: '4px', padding: '2px 8px', fontSize: '11px', fontWeight: '700' }}>✓ All captured</span> : <span style={{ color: '#999', fontSize: '11px' }}>—</span>}
                         </td>
                       </tr>
                     ))
@@ -504,7 +504,7 @@ export default function Dashboard() {
       )}
       {detailEmployee && createPortal(
         <div onClick={() => setDetailEmployee(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.4)', zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
-          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: '10px', padding: '24px', width: 'min(1200px, 100%)', boxSizing: 'border-box', margin: 'auto', maxHeight: '85vh', overflowY: 'auto', boxShadow: '0 10px 40px rgba(0,0,0,0.25)' }}>
+          <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: '10px', padding: '24px', width: 'min(1200px, 100%)', boxSizing: 'border-box', margin: 'auto', maxHeight: '85vh', overflow: 'hidden', display: 'flex', flexDirection: 'column', boxShadow: '0 10px 40px rgba(0,0,0,0.25)' }}>
             {(() => {
               const rows = interactions.filter(i => i.employee_id === detailEmployee)
               const name = rows[0]?.employee_name || 'Employee'
@@ -521,9 +521,9 @@ export default function Dashboard() {
                     </div>
                     <button onClick={() => setDetailEmployee(null)} style={btnStyle(false)}>Close</button>
                   </div>
-                  <div style={{ overflowX: 'auto' }}>
+                  <div style={{ overflow: 'auto', flex: 1, minHeight: 0 }}>
                     <table style={{ width: '100%', minWidth: '1200px', borderCollapse: 'collapse' }}>
-                      <thead>
+                      <thead style={{ position: 'sticky', top: 0, zIndex: 2, background: '#e8f1f5' }}>
                         <tr>
                           {['Session', 'Date & time', 'Employee', 'Status', 'Rating', 'Comment', 'Presence', 'Expression', 'Voice', 'Unified', 'Response', 'Missing', 'Action'].map(h => (
                             <th key={h} style={th}>{h}</th>

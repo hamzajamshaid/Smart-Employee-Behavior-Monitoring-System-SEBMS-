@@ -134,9 +134,11 @@ def get_employees():
             
             employees_data = []
             for e in employees:
-                latest_score = session.query(BehavioralScore).filter_by(
-                    employee_id=e.id
-                ).order_by(BehavioralScore.date.desc()).first()
+                thirty_days_ago = datetime.utcnow() - timedelta(days=30)
+                avg_score = session.query(func.avg(BehavioralScore.unified_score)).filter(
+                    BehavioralScore.employee_id == e.id,
+                    BehavioralScore.date >= thirty_days_ago
+                ).scalar()
                 
                 total_interactions = session.query(func.count(Interaction.id)).filter_by(
                     employee_id=e.id
@@ -151,7 +153,7 @@ def get_employees():
                     'email': e.email,
                     'phone': e.phone,
                     'hire_date': e.hire_date.isoformat() if e.hire_date else None,
-                    'unified_score': _r1(latest_score.unified_score) if latest_score else 0,
+                    'unified_score': _r1(float(avg_score)) if avg_score is not None else 0,
                     'total_interactions': total_interactions
                 })
             
@@ -204,7 +206,10 @@ def get_employee_detail(employee_id):
                     'score': _r1(s.unified_score)
                 })
             
-            latest_score = _r1(scores[-1].unified_score) if scores else 0
+            thirty_days_ago = datetime.utcnow() - timedelta(days=30)
+            recent = [s.unified_score for s in scores
+                      if s.date and s.date >= thirty_days_ago and s.unified_score is not None]
+            latest_score = _r1(sum(recent) / len(recent)) if recent else 0
             
             return jsonify({
                 'id': employee.id,

@@ -3,6 +3,7 @@ from flask_jwt_extended import create_access_token
 from app.models import User, Employee, Customer
 import hashlib
 from datetime import datetime
+from sqlalchemy import text
 
 auth_bp = Blueprint('auth', __name__)
 
@@ -172,6 +173,14 @@ def customer_register():
                 if existing_email:
                     return jsonify({'error': 'Email already registered'}), 409
             
+            from app.routes.receipts import ensure_receipts_table, find_unused_receipt
+            receipt_no = (data.get('receipt_no') or '').strip()
+            if not receipt_no:
+                return jsonify({'error': 'A purchase receipt number is required to sign up'}), 400
+            ensure_receipts_table(session)
+            receipt = find_unused_receipt(session, receipt_no)
+            if not receipt:
+                return jsonify({'error': 'Receipt number not found or already used'}), 400
             new_customer = Customer(
                 full_name=full_name,
                 phone=phone,
@@ -181,6 +190,14 @@ def customer_register():
             )
             
             session.add(new_customer)
+            session.commit()
+            claimed = session.execute(text("UPDATE sale_receipts SET status='used', customer_id=:cid "
+                                         "WHERE id=:rid AND status='unused'"),
+                                      {'cid': new_customer.id, 'rid': receipt['id']}).rowcount
+            if claimed == 0:
+                session.delete(new_customer)
+                session.commit()
+                return jsonify({'error': 'Receipt was just used by another signup'}), 409
             session.commit()
             
             token = create_access_token(identity=str(new_customer.id), additional_claims={'role': 'Customer'})
