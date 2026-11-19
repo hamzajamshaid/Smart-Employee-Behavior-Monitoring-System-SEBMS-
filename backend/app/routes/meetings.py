@@ -42,6 +42,8 @@ def _participant(a):
 
 
 def _join_state(a):
+    if a.status == 'Completed':
+        return False, 'This meeting has ended'
     if a.status != 'Confirmed':
         return False, 'Meetings are available only for confirmed appointments'
     start, end = _window(a)
@@ -59,7 +61,7 @@ def meeting_status(appointment_id):
     try:
         session = current_app.SessionLocal()
         try:
-            from app.models import Appointment
+            from app.models import Appointment, CustomerFeedback
             a = session.query(Appointment).filter_by(id=appointment_id).first()
             if not a:
                 return jsonify({'error': 'Appointment not found'}), 404
@@ -68,15 +70,43 @@ def meeting_status(appointment_id):
                 return jsonify({'error': 'You are not part of this appointment'}), 403
             ok, reason = _join_state(a)
             start, end = _window(a)
+            feedback_done = session.query(CustomerFeedback).filter_by(appointment_id=a.id).first() is not None
             return jsonify({
                 'can_join': ok,
                 'reason': reason,
                 'role': role,
+                'ended': a.status == 'Completed',
+                'feedback_submitted': feedback_done,
                 'window_start': start.isoformat(),
                 'window_end': end.isoformat(),
                 'customer_name': a.customer.full_name if a.customer else '',
                 'employee_name': a.employee.name if a.employee else '',
             }), 200
+        finally:
+            session.close()
+    except Exception as e:
+        return jsonify({'error': f'Server error: {str(e)}'}), 500
+
+
+@meetings_bp.route('/meetings/<int:appointment_id>/end', methods=['POST'])
+@jwt_required()
+def end_meeting(appointment_id):
+    try:
+        session = current_app.SessionLocal()
+        try:
+            from app.models import Appointment
+            a = session.query(Appointment).filter_by(id=appointment_id).first()
+            if not a:
+                return jsonify({'error': 'Appointment not found'}), 404
+            if not _participant(a):
+                return jsonify({'error': 'You are not part of this appointment'}), 403
+            if a.status == 'Completed':
+                return jsonify({'ok': True, 'ended': True}), 200
+            if a.status != 'Confirmed':
+                return jsonify({'error': 'Only confirmed meetings can be ended'}), 409
+            a.status = 'Completed'
+            session.commit()
+            return jsonify({'ok': True, 'ended': True}), 200
         finally:
             session.close()
     except Exception as e:

@@ -4,7 +4,8 @@ import axios from 'axios'
 import API_BASE from '../config'
 
 export default function CustomerFeedback() {
-  const { interactionId } = useParams()
+  const { interactionId, appointmentId } = useParams()
+  const isAppointment = Boolean(appointmentId)
   const navigate = useNavigate()
   const [rating, setRating] = useState(0)
   const [hoverRating, setHoverRating] = useState(0)
@@ -19,7 +20,7 @@ export default function CustomerFeedback() {
 
   useEffect(() => {
     // Fetch interaction details (optional - to show employee name)
-    axios.get(`${API_BASE}/api/interactions/${interactionId}`)
+    (isAppointment ? Promise.resolve({ data: null }) : axios.get(`${API_BASE}/api/interactions/${interactionId}`))
       .then(res => {
         console.log('Interaction:', res.data)
         setInteraction(res.data)
@@ -29,7 +30,7 @@ export default function CustomerFeedback() {
         // Employee name is optional; the feedback form works without it
       })
       .finally(() => setLoading(false))
-  }, [interactionId])
+  }, [interactionId, appointmentId])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -48,7 +49,7 @@ export default function CustomerFeedback() {
       setError('')
 
       const response = await axios.post(`${API_BASE}/api/feedback`, {
-        interaction_id: interactionId,
+        ...(isAppointment ? { appointment_id: appointmentId } : { interaction_id: interactionId }),
         rating: rating,
         comment: comment || null,
         customer_name: name.trim(),

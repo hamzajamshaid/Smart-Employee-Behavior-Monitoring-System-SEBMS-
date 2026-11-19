@@ -25,9 +25,9 @@ nohup "$PY" run.py > "$LOGS/backend.log" 2>&1 &
 nohup "$PY" -m celery -A celery_worker worker --loglevel=info --pool=solo > "$LOGS/worker.log" 2>&1 &
 SENSOR_PORT=$(ls /dev/cu.usbserial* 2>/dev/null | head -1) nohup "$PY" -u tools/ultrasonic_bridge.py > "$LOGS/sensor.log" 2>&1 &
 
-# Public tunnel: up to 2 tries. Skip api.trycloudflare.com (Cloudflare's API host, not a tunnel).
+# Public tunnel: up to 5 tries. Skip api.trycloudflare.com (Cloudflare's API host, not a tunnel).
 URL=""
-for attempt in 1 2; do
+for attempt in 1 2 3 4 5; do
   nohup cloudflared tunnel --url http://localhost:5173 > "$LOGS/tunnel.log" 2>&1 &
   for i in {1..20}; do
     URL=$(grep -Eo 'https://[a-zA-Z0-9-]+\.trycloudflare\.com' "$LOGS/tunnel.log" | grep -v '^https://api\.trycloudflare\.com$' | head -1)
@@ -47,7 +47,7 @@ mv "$ENVFILE.tmp" "$ENVFILE"
 if [ -n "$URL" ]; then
   echo "Public QR address: $URL"
 else
-  echo "Tunnel failed after 2 tries. See $LOGS/tunnel.log. QR codes will show 'Public link not set'."
+  echo "Tunnel failed after 5 tries. See $LOGS/tunnel.log. QR codes will show 'Public link not set'."
 fi
 
 # Frontend runs in the background. The script waits until it responds, then opens the browser.

@@ -1,0 +1,816 @@
+SEBMS complaint flag words
+One entry per line.
+
+=== ENGLISH ===
+idiot
+idiots
+stupid
+stupidity
+stupidly
+dumb
+dumber
+fool
+fools
+foolish
+foolishness
+incompetent
+useless
+uselessness
+pointless
+worthless
+rude
+rudeness
+nonsense
+nonsensical
+ridiculous
+ridiculously
+absurd
+absurdity
+liar
+liars
+lying
+lied
+lies
+cheat
+cheats
+cheated
+cheater
+cheaters
+cheating
+thief
+thieves
+steal
+stole
+fraud person
+scammer
+scammed
+dishonest
+dishonesty
+untrustworthy
+corrupt
+corruption
+greedy
+greed
+selfish
+arrogant
+arrogance
+shameless
+disrespectful
+disrespect
+insult
+insulting
+insulted
+humiliate
+humiliated
+humiliating
+pathetic
+horrible
+horribly
+terrible
+terribly
+awful
+awfully
+disgusting
+disgusted
+disgust
+dirty
+trash
+garbage
+rubbish
+junk
+crap
+crappy
+sucks
+suck
+cheap
+bastard
+jerk
+jerks
+asshole
+loser
+losers
+clown
+clowns
+joke
+jokes
+shameful
+shame
+lazy
+laziness
+careless
+carelessness
+irresponsible
+irresponsibility
+negligent
+negligence
+unprofessional
+unprofessionalism
+incapable
+hateful
+freaking
+freak
+weird
+worse
+worst
+disaster
+nightmare
+unacceptable
+ignorant
+ignorance
+rip-off
+ripoff
+get lost
+go away
+shut up
+shut your mouth
+damn
+damned
+bullshit
+bs
+embarrassing
+embarrassment
+embarrassed
+ashamed
+ruined
+noob
+noobs
+n00b
+scrub
+scrubs
+dumbass
+dumbasses
+dipshit
+dipstick
+meathead
+meatheads
+lame
+lamer
+lamest
+cringe
+shady
+ghosted
+ghosting
+snake
+snakes
+toxic
+janky
+busted
+deadbeat
+deadbeats
+bum
+bums
+creep
+creepy
+hot mess
+mess
+pissed
+pissed off
+annoying
+annoyed
+irritating
+slimy
+weasel
+weasels
+tool
+tools
+dogwater
+trash-tier
+hack
+hacks
+clownery
+scammy
+gaslight
+gaslighting
+gaslit
+bootlicker
+bootlickers
+yesman
+yes-man
+brownnose
+brownnosing
+kiss-ass
+two-faced
+backstabber
+backstabbers
+backstab
+backstabbing
+cheapskate
+cheapskates
+penny-pincher
+pushover
+pushovers
+doormat
+chicken
+clueless
+brainless
+braindead
+brain-dead
+flop
+sucker
+suckers
+hater
+haters
+dramatic
+drama queen
+liar liar
+lame excuse
+excuses
+excuse
+crybaby
+cry baby
+sore loser
+mess up
+messed up
+screwed up
+screw-up
+screwup
+joke service
+clown show
+circus
+circus act
+shitshow
+shitty
+crappy service
+garbage service
+ripoff service
+
+=== ROMAN URDU ===
+bewaqoof
+bewakoof
+bewqoof
+bewaqoofi
+bewqoofi
+bewaqoofana
+bewaqoofon
+ahmaq
+ahmak
+ahmaqana
+ullu
+ulloo
+bakwas
+bakwaas
+bakvaas
+bakwaz
+bakwaasi
+bakwasiyan
+bakwas band karo
+bakwas mat karo
+bayhooda
+behooda
+bahoda
+wahiyat
+wahiyaat
+wahiyati
+bekaar
+bekar
+bekaari
+nikamma
+nikammay
+nalayak
+nalaik
+nalaiq
+nalaayak
+jhoota
+jhootha
+jhoot
+jhoote
+jhooti
+jhoothi
+dhokebaz
+dhokebaaz
+dhoka
+dhokha
+dhoka dena
+chor
+badtameez
+badtamiz
+badtameezi
+badtehzeeb
+badtahzeeb
+badtehzeebi
+besharam
+besharmi
+behaya
+paagal
+pagal
+paagalpan
+gadha
+gadhay
+gadhe
+ghatiya
+ghatia
+ghatiyapan
+kameena
+kameenapan
+kameene
+kameen
+zaleel
+zillat
+bezzati
+bezati
+beizzati
+manhoos
+manhus
+sust
+susti
+laaparwa
+laparwah
+lapardah
+mughroor
+maghroor
+ghamandi
+beimaan
+beimani
+be-imaan
+lalchi
+lalach
+be-qadr
+bekadar
+kooda
+kuda
+faltu
+fazool
+fazul
+ghinauna
+ghinona
+khabees
+khabeesh
+tuchcha
+tuchha
+ganda
+gandi
+kachra
+kachrah
+nakara
+nakaara
+nakam
+nakami
+badnaam
+badnami
+chup raho
+chup karo
+bhaag jao
+aawara
+nashayi
+badzaat
+bekhabar
+jahil
+jaahil
+jahalat
+badmaash
+badmash
+badmashi
+gunda
+gundagardi
+mazaak
+bhikari
+kaamchor
+bebadab
+bura bhala
+bewafa
+thug
+thugi
+chalbaaz
+chalbaazi
+fareeb
+fareebi
+daghabaz
+zalim
+bad akhlaq
+badakhlaq
+badakhlaqi
+ghair zimmedar
+ghair zimmedari
+badbakht
+raddi
+ghatiya cheez
+bekaar cheez
+ghanta
+ghantay
+ghanta service
+chirkut
+chirkutt
+paisa khor
+paisa khor insaan
+chamcha
+chamchay
+chamchagiri
+bandar
+bandar kahin ka
+bawla
+bawlay
+bhaand
+bhand
+dhobi ka kutta
+nakhra
+nakhray
+nakhray baaz
+bakra
+chillar
+chillar log
+matlabi
+matlabiyat
+tapori
+taporiyan
+ghatiya bandah
+ulloo ka pattha
+ulloo ki dum
+ulloo ka bacha
+bevaqoof
+dhakosla
+dhakoslay
+dhongi
+dhongiyan
+dhong
+faraudi
+lafanga
+lafangay
+luccha
+luchay
+nautanki
+nautankiyan
+naatak
+naatak baaz
+drama baaz
+drama bazi
+dramebazi
+dheet
+dhet
+bhonda
+bhondi
+bakbak
+bak bak
+bayhoodgi
+pagal kutta
+gadhay ki dum
+gadhay ka bacha
+bewaqoof insaan
+bewaqoof bandah
+nalayak insaan
+faltu insaan
+bekaar insaan
+ghatiya insaan
+kachra insaan
+bakwaas insaan
+dhoka baaz
+dhoka baz
+chor bazari
+chor bazaar
+jaali
+jaali dastavez
+jaali maal
+jhooti tasalli
+kanjoos
+kanjoosi
+makhi choos
+kaala dhandha
+dhanda
+dhandebaaz
+dhandebaazi
+ghapla
+ghaplay
+ghapla karna
+thaggi
+thag
+thagi
+thagay
+bakwaas kar raha
+bakwaas band
+bakwasi insaan
+bevakoofi
+bevakoofi bhari
+be-shuoor
+besharm
+badtameez insaan
+badtameez bacha
+badzuban
+badzubaani
+gustakh
+gustakhi
+gustakhana
+ghaatay ka sauda
+ghaata
+ghaatay
+nuqsan
+nuqsan karna
+kachray ka dher
+kachra dhair
+jhaatu
+kaam chori
+bad niyat
+bad niyati
+khud gharz
+khud gharzi
+fareb kaar
+bewaqoof banana
+jhoot bolna
+bakwaas service
+cheez bakwaas
+cheez ghatiya
+kachra service
+bekaar service
+ghatiya service
+faltu service
+time ka zayaa
+zaaya
+zaya waqt
+ghanta kaam
+bura bhala kehna
+chhapri
+chirkoot
+ulloo banana
+ullu banana
+ullu samajhna
+dimagh ka dahi
+dimagh kharab
+dimagh khaarab
+dimaagh kharab karna
+sar khaana
+sir khaana
+sar mat khao
+bhejaa fry
+bheja fry
+bhaga do
+dafa ho
+dafa hojao
+nikal jao
+nikal lo
+hat jao
+shakal dekhi
+shakl kharab
+badsoorat
+bad soorat
+haiwan
+janwar
+khota
+khota sikka
+khotay sikkay
+chutiya
+bhadwa
+kaala chor
+khaaliphat
+baasi
+baasi cheez
+bawasir
+gandi cheez
+gandagi
+ganda kaam
+ganda bandah
+gandi nazar
+dagaabaz
+muft khor
+muftkhor
+muft ki roti
+fattu
+fattoo
+dhakkay mar kar
+chapri
+bewaqoof ladka
+bewaqoof ladki
+murda
+murda dil
+dil ka kaala
+kaala dil
+dhakkan
+dhakkan dhaar
+dobara mat
+bakwasi bakwas
+bakwaasiyaat
+
+=== URDU SCRIPT ===
+بیوقوف - bewaqoof
+بیوقوفی - bewaqoofi
+بے وقوف - bewaqoof (spaced)
+بے وقوفی - bewqoofi (spaced)
+بیوقوفانہ - bewaqoofana
+بیوقوفوں - bewaqoofon
+احمق - ahmaq
+احمقانہ - ahmaqana
+الّو - ullu
+بکواس - bakwas
+بکواسی - bakwasi
+بکواسیاں - bakwasiyan
+بکواس بند کرو - bakwas band karo
+بکواس مت کرو - bakwas mat karo
+بیہودہ - bayhooda
+واہیات - wahiyat
+بیکار - bekaar
+بے کار - bekar (spaced)
+بیکاری - bekaari
+نکما - nikamma
+نالائق - nalayak
+جھوٹا - jhoota
+جھوٹی - jhoothi
+جھوٹ - jhoot
+جھوٹے - jhoote
+دھوکے باز - dhokebaz
+دھوکا - dhoka
+دھوکہ - dhokha
+چور - chor
+چوری - chori
+بدتمیز - badtameez
+بدتمیزی - badtameezi
+بدتہذیب - badtehzeeb
+بدتہذیبی - badtehzeebi
+بے شرم - besharam
+بے شرمی - besharmi
+بے حیا - behaya
+پاگل - pagal
+پاگل پن - paagalpan
+گدھا - gadha
+گدھے - gadhe
+گھٹیا - ghatiya
+گھٹیاپن - ghatiyapan
+کمینہ - kameena
+کمینے - kameene
+ذلیل - zaleel
+ذلت - zillat
+بے عزتی - bezzati
+منحوس - manhoos
+سست - sust
+سستی - susti
+لاپرواہ - laaparwa
+مغرور - mughroor
+غرور - ghamandi
+بے ایمان - beimaan
+بے ایمانی - beimani
+لالچی - lalchi
+لالچ - lalach
+بے قدر - be-qadr
+کوڑا - kooda
+فالتو - faltu
+فضول - fazool
+گھناؤنا - ghinauna
+خبیث - khabees
+گندا - ganda
+گندی - gandi
+کچرا - kachra
+ناکارہ - nakara
+ناکام - nakam
+ناکامی - nakami
+بدنام - badnaam
+بدنامی - badnami
+چپ کرو - chup karo
+چپ رہو - chup raho
+بھاگ جاؤ - bhaag jao
+آوارہ - aawara
+نشئی - nashayi
+بدذات - badzaat
+بے خبر - bekhabar
+جاہل - jahil
+جہالت - jahalat
+بدمعاش - badmaash
+بدمعاشی - badmashi
+گنڈا - gunda
+مذاق - mazaak
+بھکاری - bhikari
+کام چور - kaamchor
+بے ادب - bebadab
+برا بھلا - bura bhala
+بے وفا - bewafa
+ٹھگ - thug
+ٹھگی - thugi
+چالباز - chalbaaz
+چالبازی - chalbaazi
+فریب - fareeb
+فریبی - fareebi
+دغاباز - daghabaz
+ظالم - zalim
+بد اخلاق - bad akhlaq
+بداخلاق - badakhlaq
+بداخلاقی - badakhlaqi
+غیر ذمہ دار - ghair zimmedar
+غیر ذمہ داری - ghair zimmedari
+بدبخت - badbakht
+ردی - raddi
+بکرا - bakra
+بکرے - bakray
+بھانڈ - bhaand
+بھانڈ پن - bhandpan
+ڈھونگی - dhongi
+ڈھونگی لوگ - dhongi log
+ڈھونگ - dhong
+ڈھکوسلا - dhakosla
+ڈھکوسلے - dhakoslay
+فراڈ - fraud
+فراڈیہ - fraudia
+فراڈی - fraudi
+دھوکے بازی - dhokebaazi
+دھوکے باز آدمی - dhokebaaz aadmi
+ٹھگ لوگ - thug log
+لفنگا - lafanga
+لفنگے - lafangay
+لُچا - luccha
+لُچے - luchay
+نوٹنکی - nautanki
+نوٹنکیاں - nautankiyan
+ناٹک - naatak
+ناٹک باز - naatak baaz
+ڈرامے باز - drama baaz
+ڈرامے بازی - dramebazi
+ڈھیٹ - dheet
+ڈھیٹ پن - dheetpan
+بندر - bandar
+بندر کہیں کا - bandar kahin ka
+چمچہ - chamcha
+چمچے - chamchay
+چمچہ گیری - chamchagiri
+بھونڈا - bhonda
+بھونڈی - bhondi
+ٹپوری - tapori
+ٹپوریاں - taporiyan
+مطلبی - matlabi
+مطلب پرست - matlab parast
+چلّر - chillar
+چلّر لوگ - chillar log
+نخرہ - nakhra
+نخرے - nakhray
+نخرے باز - nakhray baaz
+گھٹیا بندہ - ghatiya bandah
+گھٹیا انسان - ghatiya insaan
+الّو کا پٹھا - ulloo ka pattha
+الّو کا پٹھّا - ulloo ka patha
+بکواسیات - bakwasiyat
+بکبک - bakbak
+بک بک - bak bak
+بیہودگی - bayhoodgi
+پاگل کتا - pagal kutta
+گدھے کی دم - gadhay ki dum
+گدھے کا بچہ - gadhay ka bacha
+بیوقوف انسان - bewaqoof insaan
+نالائق انسان - nalayak insaan
+فالتو انسان - faltu insaan
+بیکار انسان - bekaar insaan
+کچرا انسان - kachra insaan
+جعلی - jaali
+جعلی دستاویز - jaali dastavez
+جعلی مال - jaali maal
+کنجوس - kanjoos
+کنجوسی - kanjoosi
+مکھی چوس - makhi choos
+کالا دھندا - kaala dhanda
+گھپلا - ghapla
+گھپلے - ghaplay
+گھپلا کرنا - ghapla karna
+بدزبان - badzuban
+بدزبانی - badzubaani
+گستاخ - gustakh
+گستاخی - gustakhi
+گستاخانہ - gustakhana
+بے شعور - be shuoor
+بےشعوری - be shuoori
+بدتمیز بچہ - badtameez bacha
+گھاٹے کا سودا - ghaate ka sauda
+گھاٹا - ghaata
+نقصان - nuqsan
+کچرے کا ڈھیر - kachre ka dher
+کام چوری - kaam chori
+بد نیت - bad niyat
+بدنیتی - bad niyati
+خود غرض - khud gharz
+خود غرضی - khud gharzi
+دھوکہ دینا - dhoka dena
+جھوٹ بولنا - jhoot bolna
+فریب کار - fareb kaar
+بے وقوف بنانا - bewaqoof banana
+ڈھیٹ آدمی - dheet aadmi
+بیوقوفی بھری - bewaqoofi bhari
+شکل خراب - shakl kharab
+منہ بند کرو - munh band karo
+بس کرو - bas karo
+ہٹ جاؤ - hat jao
+نکل جاؤ - nikal jao
+دماغ خراب - dimagh kharab
+دماغ کا دہی - dimagh ka dahi
+بھیجا فرائی - bheja fry
+سر کھانا - sar khana
+الّو بنانا - ullu banana
+الّو سمجھنا - ullu samajhna
+الّو کا بچہ - ulloo ka bacha
+دھوکے باز - dhokebaaz
+چھپری - chhapri
+چھچھورا - chhichhora
+چھچھورے پن - chhichhorapan
+پھٹیچر - phatichar
+ٹُھس - thus
+بیکار سروس - bekaar service
+گھٹیا سروس - ghatiya service
+وقت کا ضیاع - waqt ka zayaa
+فضول خرچی - fazool kharchi
+فضول بات - fazool baat
+بکواس سروس - bakwaas service
+کچرا سروس - kachra service
+مفت خور - muft khor
+کاہل - kaahil
+کاہلی - kaahili
+سست انسان - sust insaan
+ڈرپوک - darpok
+بزدل - buzdil
+بزدلی - buzdili
+بے عقل - be aql
+بے عقلی - be aqli
+بےحس - be hes
+ہانک - haank
+بیہودہ آدمی - bayhooda aadmi
+واہیات بندہ - wahiyat bandah
+

@@ -205,7 +205,8 @@ class CustomerFeedback(Base):
     __tablename__ = 'customer_feedback'
     
     id = Column(Integer, primary_key=True)
-    interaction_id = Column(Integer, ForeignKey('interactions.id'), nullable=False)
+    interaction_id = Column(Integer, ForeignKey('interactions.id'), nullable=True)
+    appointment_id = Column(Integer, ForeignKey('appointments.id'), nullable=True)
     star_rating = Column(Integer, default=3)  # 1-5
     comments = Column(Text, nullable=True)
     customer_name = Column(SAString(100), nullable=True)

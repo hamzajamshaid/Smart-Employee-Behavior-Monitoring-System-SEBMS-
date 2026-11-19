@@ -454,6 +454,8 @@ def list_requests():
         session = current_app.SessionLocal()
         try:
             from app.models import Appointment
+            from app.services.appointment_expiry import expire_stale_requests
+            expire_stale_requests(session)
             rows = session.query(Appointment).filter(
                 Appointment.status == 'Pending',
                 Appointment.employee_id.is_(None),

@@ -104,6 +104,7 @@ export default function App() {
         <Route path="/customer-register" element={<CustomerRegister />} />
         {/* 🔓 FEEDBACK FORM — PUBLIC (No auth needed!) */}
         <Route path="/feedback/:interactionId" element={<CustomerFeedback />} />
+        <Route path="/feedback/appointment/:appointmentId" element={<CustomerFeedback />} />
         <Route path="/meeting/:appointmentId" element={<ProtectedRoute><MeetingRoom /></ProtectedRoute>} />
 
         {/* ========== PROTECTED ROUTES WITH LAYOUT ========== */}

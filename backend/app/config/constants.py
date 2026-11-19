@@ -30,4 +30,4 @@ TRIGGER_MODE = 'manual'  # 'manual', 'simulated', 'arduino'
 
 
 # Red-flag words highlighted in transcripts (admin Voice view). Lowercase, single words.
-RED_FLAG_WORDS = {'idiot', 'stupid', 'useless', 'rude', 'nonsense', 'liar', 'worst', 'ridiculous', 'pathetic', 'hate', 'bakwas', 'bakwaas', 'bewaqoof', 'bewakoof', 'ghatiya', 'bekar', 'nalayak', 'jhoota', 'jhootha', 'kameena', 'ahmaq', 'بکواس', 'بکواص', 'بکواصے', 'بکواسی', 'بیوقوف', 'گھٹیا', 'بیکار', 'بکار', 'نالائق', 'جھوٹا', 'کمینہ', 'احمق'}
+from app.config.flag_words_loader import RED_FLAG_WORDS, RED_FLAG_PHRASES, find_red_flags  # noqa: E402
