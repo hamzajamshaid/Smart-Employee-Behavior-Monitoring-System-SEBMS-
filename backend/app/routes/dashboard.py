@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import or_
 from app.models import BehavioralScore, Interaction, ResponseTimeRecord, Employee
 from app.config.constants import RED_FLAG_WORDS
+from app.config.flag_words_loader import find_red_flags
 
 dashboard_bp = Blueprint('dashboard', __name__)
 
@@ -17,14 +18,8 @@ def _avg(values):
 
 
 def _find_red_flags(transcript):
-    """Red-flag words found in a transcript (lowercase, unique, in order)."""
-    if not transcript:
-        return []
-    found = []
-    for tok in re.findall(r"[\w']+", transcript.lower()):
-        if tok in RED_FLAG_WORDS and tok not in found:
-            found.append(tok)
-    return found
+    """Red-flag words and phrases found in a transcript (lowercase, unique, in order)."""
+    return find_red_flags(transcript)
 
 
 def _period_start(period):
