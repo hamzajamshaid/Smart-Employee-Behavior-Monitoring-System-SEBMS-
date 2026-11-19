@@ -124,7 +124,6 @@ def explain_alert(alert_id):
     from flask_jwt_extended import get_jwt
     from app.models import CustomerFeedback, Interaction
     from app.services.scoring_weights import scoring_weights_fraction, load_thresholds, load_settings
-    from app.services.alert_generator import ALERT_SENSITIVITY_THRESHOLDS
     if get_jwt().get('role') != 'Admin':
         return jsonify({'error': 'Admin role required'}), 403
     session = current_app.SessionLocal()
