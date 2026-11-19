@@ -52,3 +52,9 @@ venv-llm/
 logs/
 *.bak
 *.sql
+
+# Docker and local secrets / data dumps
+.env
+backend/.env
+frontend/.env*
+*dump*.sql

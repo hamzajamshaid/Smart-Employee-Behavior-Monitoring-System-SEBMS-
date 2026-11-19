@@ -38,6 +38,20 @@ def _base(status, error=None):
             'probs': None, 'error': error, 'experimental': True}
 
 
+NEG_BASE = 40.0      # negative transcripts start here
+NEG_PER_FLAG = 10.0  # each flag word takes this off (minimum 0)
+
+
+def sentiment_score(probs, text):
+    """0-100 score. Neutral counts as 85, positive as 100.
+    If the model's top label is negative: 40, minus 10 per flag word, minimum 0."""
+    from app.config.flag_words_loader import find_red_flags
+    if max(probs, key=probs.get) == 'negative':
+        flags = len(find_red_flags(text))
+        return round(max(0.0, NEG_BASE - NEG_PER_FLAG * flags), 2)
+    return round(100 * probs['positive'] + 85 * probs['neutral'], 2)
+
+
 def analyze_sentiment(transcript):
     """Returns sentiment_score=None unless the status is 'ok' (never 0 for missing data)."""
     text = (transcript or '').strip()
@@ -76,7 +90,7 @@ def analyze_sentiment(transcript):
         return _base('error', 'no RESULT line in child output')
 
     probs = dict(zip(LABELS, payload['probs']))
-    score = round(100 * (probs['positive'] + 0.5 * probs['neutral']), 2)
+    score = sentiment_score(probs, text)
     return {'status': 'ok', 'sentiment_score': score,
             'label': max(probs, key=probs.get),
             'probs': {k: round(v, 4) for k, v in probs.items()},

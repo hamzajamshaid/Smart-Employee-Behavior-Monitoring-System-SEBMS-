@@ -7,7 +7,7 @@ from app.models import Alert
 logger = logging.getLogger(__name__)
 
 # Thresholds that can be switched off in Settings. The unified score is always on.
-TOGGLEABLE_THRESHOLDS = ('presenceTarget', 'responseTimeLimit', 'emotionPositiveRatio', 'feedbackMinimum')
+TOGGLEABLE_THRESHOLDS = ('presenceTarget', 'responseTimeLimit', 'emotionPositiveRatio', 'voiceSentimentMin', 'feedbackMinimum')
 
 
 def threshold_enabled(session):
@@ -50,7 +50,7 @@ class AlertGenerator:
 
     def check_threshold_alerts(self, employee_id, session_at, presence, emotion,
                                response_seconds, star_rating, thresholds, interaction_id=None,
-                               enabled=None) -> dict:
+                               enabled=None, voice=None) -> dict:
         enabled = enabled or {k: True for k in TOGGLEABLE_THRESHOLDS}
         checks = []
         if enabled['presenceTarget'] and presence is not None and presence < thresholds['presenceTarget']:
@@ -65,6 +65,11 @@ class AlertGenerator:
         if enabled['feedbackMinimum'] and star_rating is not None and star_rating < thresholds['feedbackMinimum']:
             checks.append(('Low Rating',
                            f"Rating {star_rating:g} stars below minimum {thresholds['feedbackMinimum']:g}"))
+        if enabled.get('voiceSentimentMin', True) and voice is not None:
+            minimum = thresholds.get('voiceSentimentMin', 60)
+            if voice < minimum:
+                checks.append(('Low Voice',
+                               f"Voice sentiment {voice:.1f} below minimum {minimum:g}"))
         created = 0
         try:
             for alert_type, message in checks:

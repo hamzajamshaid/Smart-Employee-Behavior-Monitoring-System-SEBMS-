@@ -1,0 +1,84 @@
+name: sebms
+
+x-backend-env: &backend-env
+  DATABASE_URL: mysql+pymysql://root:${MYSQL_ROOT_PASSWORD:-sebms_root}@db:3306/sebms_db
+  REDIS_URL: redis://redis:6379/0
+
+x-backend-base: &backend-base
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  image: sebms-backend:latest
+  restart: unless-stopped
+  working_dir: /srv/sebms/backend
+  env_file:
+    - path: ./backend/.env
+      required: false
+  environment: *backend-env
+  volumes:
+    - ./storage:/srv/sebms/storage
+    - ./backend/ml_models:/srv/sebms/backend/ml_models
+    - ./backend/ml_data:/srv/sebms/backend/ml_data
+    - model_cache:/root/.cache
+    - deepface_cache:/root/.deepface
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-sebms_root}
+      MYSQL_DATABASE: sebms_db
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    <<: *backend-base
+    command: ["gunicorn", "-w", "1", "--threads", "8", "--timeout", "600", "-b", "0.0.0.0:5000", "app:create_app()"]
+
+  worker:
+    <<: *backend-base
+    command: ["celery", "-A", "app.celery_app:celery_app", "worker", "--loglevel=info", "--concurrency=2"]
+
+  beat:
+    <<: *backend-base
+    command: ["celery", "-A", "app.celery_app:celery_app", "beat", "--loglevel=info", "--schedule=/tmp/celerybeat-schedule"]
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_PUBLIC_URL: ${VITE_PUBLIC_URL:-}
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
+  model_cache:
+  deepface_cache:

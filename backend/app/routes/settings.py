@@ -15,7 +15,7 @@ DEFAULTS = {
     'timezone': 'UTC+5',
     'scoringWeights': dict(DEFAULT_UI_WEIGHTS),
     'detectionThresholds': {'presenceTarget': 90, 'responseTimeLimit': 15,
-                            'emotionPositiveRatio': 70, 'feedbackMinimum': 3.5},
+                            'emotionPositiveRatio': 70, 'voiceSentimentMin': 60, 'feedbackMinimum': 3.5},
     'retentionDays': 0,
     'batchProcessingInterval': 24,
 }

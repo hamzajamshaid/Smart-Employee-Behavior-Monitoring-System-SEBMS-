@@ -71,6 +71,9 @@ def _release_batch_lock(token):
         logger.error(f"Batch lock release failed: {e}")
 
 
+SUPPORTED_LANGS = {'en', 'ur', 'hi'}  # English, Urdu, and Roman Urdu (Whisper often labels it Hindi)
+
+
 def _fuse(signals, weights=None):
     """Weighted average over all configured components. Unmeasured components count as 0."""
     if not weights:
@@ -233,7 +236,12 @@ def process_daily_interactions(hours=24, rescore_ids=None):
                     # Presence gate: below this cutoff the session is flagged no_presence and
                     # emotion is dropped and no unified score is produced.
                     PRESENCE_MIN = 50
-                    if 'presence' not in signals:
+                    if transcript_language and transcript_language not in SUPPORTED_LANGS:
+                        status = 'unsupported_language'
+                        unified = None
+                        signals.pop('voice', None)
+                        errors['language'] = f"unsupported: {transcript_language}"
+                    elif 'presence' not in signals:
                         unified = None
                         status = 'insufficient_signals'
                     else:
@@ -282,7 +290,7 @@ def process_daily_interactions(hours=24, rescore_ids=None):
                     AlertGenerator(session).check_threshold_alerts(
                         it.employee_id, row.date, row.presence_score, row.emotion_score,
                         rt_res.get('response_seconds'), fb.star_rating if fb is not None else None, thresholds,
-                        interaction_id=it.id, enabled=enabled)
+                        interaction_id=it.id, enabled=enabled, voice=row.voice_score)
 
                     logger.info(f"Interaction {it.id}: {status} unified={row.unified_score} signals={row.signals_used}")
                 except IntegrityError:

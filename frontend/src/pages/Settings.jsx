@@ -9,6 +9,7 @@ const ALERT_ITEMS = [
   { key: 'presenceTarget', label: 'Presence Target (%)', description: 'Presence below this raises a Low Presence report', min: '0', max: '100', suffix: '%' },
   { key: 'responseTimeLimit', label: 'Response Time Limit (seconds)', description: 'Response slower than this raises a Slow Response report', min: '1', max: '60', suffix: 's' },
   { key: 'emotionPositiveRatio', label: 'Positive Emotion Ratio (%)', description: 'Expression below this raises a Low Expression report', min: '0', max: '100', suffix: '%' },
+  { key: 'voiceSentimentMin', label: 'Voice Sentiment Minimum (%)', description: 'Voice sentiment below this raises a Low Voice report', min: '0', max: '100', suffix: '%' },
   { key: 'feedbackMinimum', label: 'Minimum Feedback Rating', description: 'Customer rating below this raises a Low Rating report', min: '1', max: '5', suffix: '★' }
 ];
 
@@ -34,12 +35,14 @@ export default function Settings() {
       presenceTarget: 90,
       responseTimeLimit: 15,
       emotionPositiveRatio: 70,
+      voiceSentimentMin: 60,
       feedbackMinimum: 3.5
     },
     thresholdEnabled: {
       presenceTarget: true,
       responseTimeLimit: true,
       emotionPositiveRatio: true,
+      voiceSentimentMin: true,
       feedbackMinimum: true
     },
     retentionDays: 0,
