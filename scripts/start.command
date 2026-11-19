@@ -25,17 +25,13 @@ nohup "$PY" run.py > "$LOGS/backend.log" 2>&1 &
 nohup "$PY" -m celery -A celery_worker worker --loglevel=info --pool=solo > "$LOGS/worker.log" 2>&1 &
 SENSOR_PORT=$(ls /dev/cu.usbserial* 2>/dev/null | head -1) nohup "$PY" -u tools/ultrasonic_bridge.py > "$LOGS/sensor.log" 2>&1 &
 
-# Public tunnel: up to 5 tries. Skip api.trycloudflare.com (Cloudflare's API host, not a tunnel).
+# Public tunnel: ngrok. Starts ngrok and reads its public address from ngrok's local status page.
+pkill -f "ngrok http" 2>/dev/null
+nohup ngrok http 5173 --log=stdout > "$LOGS/tunnel.log" 2>&1 &
 URL=""
-for attempt in 1 2 3 4 5; do
-  nohup cloudflared tunnel --url http://localhost:5173 > "$LOGS/tunnel.log" 2>&1 &
-  for i in {1..20}; do
-    URL=$(grep -Eo 'https://[a-zA-Z0-9-]+\.trycloudflare\.com' "$LOGS/tunnel.log" | grep -v '^https://api\.trycloudflare\.com$' | head -1)
-    [ -n "$URL" ] && break
-    sleep 1
-  done
+for i in {1..30}; do
+  URL=$(curl -s http://127.0.0.1:4040/api/tunnels 2>/dev/null | "$PY" -c 'import sys, json; t = [x["public_url"] for x in json.load(sys.stdin).get("tunnels", []) if x.get("public_url", "").startswith("https://")]; print(t[0] if t else "")' 2>/dev/null)
   [ -n "$URL" ] && break
-  pkill -f "cloudflared tunnel" 2>/dev/null
   sleep 1
 done
 
