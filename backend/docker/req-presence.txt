@@ -7,7 +7,8 @@ flatbuffers==25.12.19
 fonttools==4.67.0
 kiwisolver==1.5.1
 matplotlib==3.11.2
-mediapipe==0.10.21
+mediapipe==0.10.21; platform_machine == "x86_64"
+mediapipe==0.10.18; platform_machine == "aarch64"
 numpy==1.26.0
 opencv-python==4.8.1.78
 packaging==26.3

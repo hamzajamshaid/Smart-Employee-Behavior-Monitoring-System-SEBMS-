@@ -3,7 +3,7 @@ import { Outlet } from 'react-router-dom'
 import Sidebar from './Sidebar'
 
 export default function MainLayout({ children }) {
-  const userRole = sessionStorage.getItem('role')
+  const userRole = localStorage.getItem('role')
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#fcf7f5' }}>

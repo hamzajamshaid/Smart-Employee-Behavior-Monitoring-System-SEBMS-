@@ -50,7 +50,7 @@ export default function ScoreBreakdownModal({ interactionId, onClose }) {
               </tbody>
             </table>
             <p style={{ fontSize: '12px', color: '#777', marginBottom: 0 }}>
-              Shares are re-scaled over the components that were measured, so they add up to 100%. Points add up to the unified score.
+              Shares are fixed weights; components that were not measured count as 0 points. Points add up to the unified score.
             </p>
           </>
         )}

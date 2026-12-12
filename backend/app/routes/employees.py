@@ -29,7 +29,8 @@ def generate_password(length=8):
     return ''.join(random.choices(chars, k=length))
 
 def hash_pw(pw):
-    return hashlib.sha256(pw.encode()).hexdigest()
+    from werkzeug.security import generate_password_hash
+    return generate_password_hash(pw)
 
 # ============================================================================
 # ADD EMPLOYEE
@@ -153,7 +154,7 @@ def get_employees():
                     'email': e.email,
                     'phone': e.phone,
                     'hire_date': e.hire_date.isoformat() if e.hire_date else None,
-                    'unified_score': _r1(float(avg_score)) if avg_score is not None else 0,
+                    'unified_score': _r1(float(avg_score)) if avg_score is not None else None,
                     'total_interactions': total_interactions
                 })
             
@@ -209,7 +210,14 @@ def get_employee_detail(employee_id):
             thirty_days_ago = datetime.utcnow() - timedelta(days=30)
             recent = [s.unified_score for s in scores
                       if s.date and s.date >= thirty_days_ago and s.unified_score is not None]
-            latest_score = _r1(sum(recent) / len(recent)) if recent else 0
+            latest_score = _r1(sum(recent) / len(recent)) if recent else None
+            def _avg_of(vals):
+                vals = [v for v in vals if v is not None]
+                return _r1(sum(vals) / len(vals)) if vals else None
+            avg_presence = _avg_of([s.presence_score for s in scores])
+            avg_emotion = _avg_of([s.emotion_score for s in scores])
+            avg_response = _avg_of([s.response_score for s in scores])
+            avg_feedback = _avg_of([s.feedback_score / 20 if s.feedback_score is not None else None for s in scores])
             
             return jsonify({
                 'id': employee.id,
@@ -221,6 +229,10 @@ def get_employee_detail(employee_id):
                 'phone': employee.phone,
                 'hire_date': employee.hire_date.isoformat() if employee.hire_date else None,
                 'unified_score': latest_score,
+                'avg_presence': avg_presence,
+                'avg_emotion': avg_emotion,
+                'avg_response': avg_response,
+                'avg_feedback': avg_feedback,
                 'trend': trend
             }), 200
         

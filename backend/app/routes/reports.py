@@ -51,6 +51,8 @@ def _build_report(args, employee_ids):
     start, end = _range(args)
     session = current_app.SessionLocal()
     try:
+        from app.services.scoring_weights import load_thresholds
+        low_cut = load_thresholds(session)['unifiedScoreMin']
         eq = session.query(Employee).filter(Employee.status != 'Deleted')
         if employee_ids is not None:
             eq = eq.filter(Employee.id.in_(employee_ids))
@@ -85,11 +87,11 @@ def _build_report(args, employee_ids):
                 _avg([s.response_score for s in mine]),
                 _avg([s.feedback_score / 20 if s.feedback_score is not None else None for s in mine]),
                 _avg([s.voice_score for s in mine]),
-                sum(1 for s in mine if s.unified_score is not None and s.unified_score < 60),
+                sum(1 for s in mine if s.unified_score is not None and s.unified_score < low_cut),
             ])
         _write_sheet(summary, ['Employee', 'Employee code', 'Sessions', 'Avg unified score', 'Avg presence',
                                'Avg expression', 'Avg response', 'Avg rating (stars)', 'Avg voice',
-                               'Sessions below 60'], summary_rows)
+                               f'Sessions below {low_cut:g} (scored sessions only)'], summary_rows)
 
         ws = wb.create_sheet('Sessions')
         session_rows = []

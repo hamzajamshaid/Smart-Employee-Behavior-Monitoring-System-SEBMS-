@@ -7,8 +7,19 @@ from sqlalchemy import text
 
 auth_bp = Blueprint('auth', __name__)
 
+from werkzeug.security import generate_password_hash, check_password_hash
+
+
 def hash_password(password):
-    return hashlib.sha256(password.encode()).hexdigest()
+    return generate_password_hash(password)
+
+
+def verify_password(stored, password):
+    if not stored:
+        return False
+    if len(stored) == 64 and all(c in '0123456789abcdef' for c in stored):
+        return stored == hashlib.sha256(password.encode()).hexdigest()  # legacy unsalted hash
+    return check_password_hash(stored, password)
 
 # ============================================================================
 # ADMIN LOGIN
@@ -33,7 +44,7 @@ def admin_login():
         try:
             user = session.query(User).filter_by(username=username).first()
             
-            if not user or user.password_hash != hash_password(password):
+            if not user or not verify_password(user.password_hash, password):
                 return jsonify({'error': 'Invalid credentials'}), 401
             
             user.last_login = datetime.utcnow()
@@ -77,7 +88,7 @@ def employee_login():
             if not employee or not employee.password_hash:
                 return jsonify({'error': 'Invalid credentials'}), 401
             
-            if employee.password_hash != hash_password(password):
+            if not verify_password(employee.password_hash, password):
                 return jsonify({'error': 'Invalid credentials'}), 401
             
             if employee.status != 'Active':
@@ -119,7 +130,7 @@ def customer_login():
         try:
             customer = session.query(Customer).filter_by(phone=phone).first()
             
-            if not customer or customer.password_hash != hash_password(password):
+            if not customer or not verify_password(customer.password_hash, password):
                 return jsonify({'error': 'Invalid credentials'}), 401
             
             if not customer.is_active:

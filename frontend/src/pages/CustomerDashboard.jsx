@@ -8,7 +8,6 @@ const cardStyle = { background: '#fff', borderRadius: '10px', padding: '24px', b
 
 export default function CustomerDashboard() {
   const navigate = useNavigate();
-  const [summary, setSummary] = useState(null);
   const [appointments, setAppointments] = useState([]);
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,13 +28,11 @@ export default function CustomerDashboard() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [summaryRes, appointmentsRes, ticketsRes] = await Promise.all([
-        axios.get(`${API_BASE}/api/customers/${customerId}/summary`, { headers }).catch(() => ({})),
+      const [appointmentsRes, ticketsRes] = await Promise.all([
         axios.get(`${API_BASE}/api/appointments?customer_id=${customerId}`, { headers }).catch(() => ({})),
         axios.get(`${API_BASE}/api/tickets?customer_id=${customerId}`, { headers }).catch(() => ({}))
       ]);
 
-      setSummary(summaryRes.data);
       setAppointments(appointmentsRes.data || []);
       setTickets(ticketsRes.data || []);
     } catch (err) {
@@ -89,7 +86,7 @@ export default function CustomerDashboard() {
       {/* Content */}
       <div style={{ padding: '16px 30px' }}>
         {/* KPI Cards */}
-        {summary || !loading ? (
+        {!loading ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px', marginBottom: '12px' }}>
             <div className="card-hover" style={{ animation: 'fadeIn 0.3s ease-out' }}><KPICard label="Total Appointments" value={appointments.length} sub="All time" color="#0c2340" /></div>
             <div className="card-hover" style={{ animation: 'fadeIn 0.3s ease-out 0.05s both' }}><KPICard label="Upcoming" value={upcomingAppointments.length} sub="Next bookings" color="#00a86b" /></div>

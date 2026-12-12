@@ -85,7 +85,7 @@ def build_breakdown(signals, weights):
 
 DEFAULT_THRESHOLDS = {
     'unifiedScoreMin': 60,'presenceTarget': 90, 'responseTimeLimit': 15,
-                       'emotionPositiveRatio': 70, 'feedbackMinimum': 3.5}
+                       'emotionPositiveRatio': 70, 'voiceSentimentMin': 60, 'feedbackMinimum': 3.5}
 
 
 def load_thresholds(session):

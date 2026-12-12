@@ -2,11 +2,13 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import API_BASE from '../config'
+import { useThresholds } from '../hooks/useThresholds'
 import CredentialsModal from '../components/CredentialsModal'
 import CredentialsFormModal from '../components/CredentialsFormModal'
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 
 export default function EmployeeDetail() {
+  const thr = useThresholds()
   const { id } = useParams()
   const navigate = useNavigate()
   const [employee, setEmployee] = useState(null)
@@ -69,18 +71,18 @@ export default function EmployeeDetail() {
     return <div className="px-3 py-3 text-center"><p className="text-danger">Employee not found</p></div>
   }
 
-  const scoreColor = employee.unified_score == null ? '#9ca3af' : employee.unified_score >= 80 ? '#10b981' : employee.unified_score >= 65 ? '#f59e0b' : '#ef4444'
+  const scoreColor = employee.unified_score == null ? '#9ca3af' : employee.unified_score >= (thr?.unifiedScoreMin ?? 60) ? '#10b981' : '#ef4444'
   
   const metrics = [
     { label: 'Presence Rate', value: `${employee.avg_presence || 0}%`, target: '≥ 90%', status: (employee.avg_presence || 0) >= 90 ? 'success' : 'warning' },
-    { label: 'Avg Response', value: `${employee.avg_response || 0}s`, target: '< 15s', status: (employee.avg_response || 0) < 15 ? 'success' : 'warning' },
+    { label: 'Response Score', value: `${employee.avg_response || 0}%`, target: '>= 70%', status: (employee.avg_response || 0) >= 70 ? 'success' : 'warning' },
     { label: 'Emotion Score', value: `${employee.avg_emotion || 0}%`, target: '≥ 70%', status: (employee.avg_emotion || 0) >= 70 ? 'success' : 'warning' },
     { label: 'Feedback', value: `${employee.avg_feedback || 0}★`, target: '≥ 3.5★', status: (employee.avg_feedback || 0) >= 3.5 ? 'success' : 'warning' },
   ]
 
   const suggestions = []
   if ((employee.avg_presence || 0) < 90) suggestions.push(`Presence ${employee.avg_presence || 0}% below 90% target`)
-  if ((employee.avg_response || 0) > 15) suggestions.push(`Response ${employee.avg_response || 0}s exceeds 15s limit`)
+  if ((employee.avg_response || 0) < 70) suggestions.push(`Response score ${employee.avg_response || 0}% is low`)
   if ((employee.avg_emotion || 0) < 70) suggestions.push(`Emotion ${employee.avg_emotion || 0}% is low`)
   if ((employee.avg_feedback || 0) < 3.5) suggestions.push(`Feedback ${employee.avg_feedback || 0}★ below 3.5`)
   if (suggestions.length === 0) suggestions.push('✓ All targets met')

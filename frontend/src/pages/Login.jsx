@@ -6,7 +6,7 @@ import API_BASE from '../config';
 export default function Login() {
   const navigate = useNavigate();
   const [role, setRole] = useState('Admin');
-  const [username, setUsername] = useState('admin');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');

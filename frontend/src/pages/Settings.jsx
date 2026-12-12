@@ -26,9 +26,9 @@ export default function Settings() {
     scoringWeights: {
       presence: 20,
       faceEmotion: 25,
-      responseTime: 25,
+      responseTime: 20,
       customerFeedback: 20,
-      voiceEmotion: 10
+      voiceEmotion: 15
     },
     detectionThresholds: {
       unifiedScoreMin: 60,
@@ -210,7 +210,7 @@ export default function Settings() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px', marginBottom: '20px' }}>
             {[
               { key: 'presence', label: 'Presence Score', description: 'Employee availability at service counter' },
-              { key: 'faceEmotion', label: 'Face Emotion Score', description: 'Facial expression analysis (happiness, stress)' },
+              { key: 'faceEmotion', label: 'Face Emotion Score', description: 'Facial expression analysis (positive, neutral, negative)' },
               { key: 'responseTime', label: 'Response Time Score', description: 'Time taken to respond to customer' },
               { key: 'customerFeedback', label: 'Customer Feedback Score', description: 'Direct customer ratings (1-5 stars)' },
               { key: 'voiceEmotion', label: 'Voice Transcript Sentiment', description: 'Sentiment of the transcribed speech (optional)' }

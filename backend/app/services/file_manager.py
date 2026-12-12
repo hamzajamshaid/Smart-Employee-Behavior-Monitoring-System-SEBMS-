@@ -9,9 +9,9 @@ class FileManager:
         # Use relative paths from backend root
         ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
         self.videos_dir = os.path.join(ROOT, 'storage', 'videos')
-        self.audio_dir = 'storage/audio'
-        self.frames_dir = 'storage/frames'
-        self.logs_dir = 'storage/logs'
+        self.audio_dir = os.path.join(ROOT, 'storage', 'audio')
+        self.frames_dir = os.path.join(ROOT, 'storage', 'frames')
+        self.logs_dir = os.path.join(ROOT, 'storage', 'logs')
         self._dirs_created = False
     
     def _ensure_directories(self):

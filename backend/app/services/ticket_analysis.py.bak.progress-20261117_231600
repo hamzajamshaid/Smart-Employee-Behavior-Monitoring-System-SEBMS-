@@ -1,0 +1,106 @@
+import json
+import logging
+import threading
+import datetime
+
+from sqlalchemy import text
+
+from app.services.sentiment_analyzer import analyze_sentiment
+
+logger = logging.getLogger(__name__)
+
+HARM_NEG_PROB = 0.8
+PENALTY_PER_FLAG = 25
+RATING_WEIGHT = 0.6
+CHAT_WEIGHT = 0.4
+
+CREATE_SQL = (
+    "CREATE TABLE IF NOT EXISTS ticket_analysis ("
+    " ticket_id INT PRIMARY KEY,"
+    " chat_score DECIMAL(5,2),"
+    " flagged_count INT NOT NULL DEFAULT 0,"
+    " flagged_messages TEXT,"
+    " quality_score DECIMAL(5,2),"
+    " analyzed_at DATETIME)"
+)
+
+UPSERT_SQL = (
+    "INSERT INTO ticket_analysis (ticket_id, chat_score, flagged_count, flagged_messages, quality_score, analyzed_at)"
+    " VALUES (:tid, :chat, :n, :flags, :quality, :now)"
+    " ON DUPLICATE KEY UPDATE chat_score = VALUES(chat_score), flagged_count = VALUES(flagged_count),"
+    " flagged_messages = VALUES(flagged_messages), quality_score = VALUES(quality_score),"
+    " analyzed_at = VALUES(analyzed_at)"
+)
+
+
+def ensure_table(session):
+    session.execute(text(CREATE_SQL))
+    session.commit()
+
+
+def chat_score_from_flags(flag_count):
+    return max(0.0, 100.0 - PENALTY_PER_FLAG * flag_count)
+
+
+def quality_score(rating, chat_score):
+    if rating is None or chat_score is None:
+        return None
+    return round(RATING_WEIGHT * (rating / 5.0 * 100.0) + CHAT_WEIGHT * chat_score, 2)
+
+
+def _flag_messages(messages):
+    flagged = []
+    for mid, sender, body in messages:
+        if not body or not body.strip():
+            continue
+        result = analyze_sentiment(body)
+        if result.get('status') != 'ok':
+            continue
+        neg = result['probs']['negative']
+        if neg >= HARM_NEG_PROB:
+            flagged.append({'message_id': mid, 'sender_type': sender,
+                            'negative_prob': neg, 'text': body[:200]})
+    return flagged
+
+
+def run_analysis(app, ticket_id):
+    session = app.SessionLocal()
+    try:
+        from app.models import Ticket, TicketMessage
+        ensure_table(session)
+        rows = session.query(TicketMessage).filter_by(ticket_id=ticket_id).all()
+        messages = [(m.id, m.sender_type, m.message) for m in rows]
+        flagged = _flag_messages(messages)
+        chat = chat_score_from_flags(len(flagged))
+        ticket = session.query(Ticket).filter_by(id=ticket_id).first()
+        rating = ticket.customer_rating if ticket else None
+        session.execute(text(UPSERT_SQL), {
+            'tid': ticket_id,
+            'chat': chat,
+            'n': len(flagged),
+            'flags': json.dumps(flagged),
+            'quality': quality_score(rating, chat),
+            'now': datetime.datetime.utcnow(),
+        })
+        session.commit()
+    except Exception as e:
+        session.rollback()
+        logger.exception('ticket analysis failed for ticket %s: %s', ticket_id, e)
+    finally:
+        session.close()
+
+
+def start_analysis(app, ticket_id):
+    threading.Thread(target=run_analysis, args=(app, ticket_id), daemon=True).start()
+
+
+def refresh_quality(session, ticket_id, rating):
+    ensure_table(session)
+    row = session.execute(text("SELECT chat_score FROM ticket_analysis WHERE ticket_id = :tid"),
+                          {'tid': ticket_id}).first()
+    if row is None:
+        return
+    chat = float(row[0]) if row[0] is not None else None
+    session.execute(text("UPDATE ticket_analysis SET quality_score = :q WHERE ticket_id = :tid"),
+                    {'q': quality_score(rating, chat), 'tid': ticket_id})
+    session.commit()

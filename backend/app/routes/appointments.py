@@ -197,6 +197,8 @@ def update_appointment(appointment_id):
                 return jsonify({'error': 'Request body required'}), 400
             
             if 'status' in data:
+                if get_jwt().get('role') == 'Customer':
+                    return jsonify({'error': 'Customers cannot change appointment status'}), 403
                 appointment.status = data['status']
             if 'employee_id' in data and get_jwt().get('role') == 'Admin':
                 appointment.employee_id = data['employee_id']
@@ -484,14 +486,14 @@ def accept_appointment(appointment_id):
         session = current_app.SessionLocal()
         try:
             from app.models import Appointment, Employee
-            a = session.query(Appointment).filter_by(id=appointment_id).first()
+            a = session.query(Appointment).filter_by(id=appointment_id).with_for_update().first()
             if not a:
                 return jsonify({'error': 'Appointment not found'}), 404
             if a.appointment_date < datetime.now():
                 return jsonify({'error': 'This appointment time has already passed'}), 409
             if a.status != 'Pending' or a.employee_id is not None:
                 return jsonify({'error': 'This request is no longer open'}), 409
-            emp = session.query(Employee).filter_by(id=emp_id).first()
+            emp = session.query(Employee).filter_by(id=emp_id).with_for_update().first()
             if not emp or emp.status != 'Active':
                 return jsonify({'error': 'Employee is not active'}), 400
             clash = session.query(Appointment).filter(

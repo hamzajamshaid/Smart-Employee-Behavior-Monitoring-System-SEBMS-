@@ -113,8 +113,8 @@ def _below(key, value, th):
         return True, f"is {round(value)}, below minimum {th['feedbackMinimum']:g} stars"
     if key == 'response' and value < 100:
         return True, f"shows a slow response, above the {th['responseTimeLimit']:g} s limit"
-    if key == 'voice' and value < 60:
-        return True, f"is {round(value)}, below 60"
+    if key == 'voice' and value < th.get('voiceSentimentMin', 60):
+        return True, f"is {round(value)}, below {th.get('voiceSentimentMin', 60):g}"
     return False, ''
 
 

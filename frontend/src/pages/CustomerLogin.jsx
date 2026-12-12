@@ -6,7 +6,7 @@ import API_BASE from '../config'
 export default function CustomerLogin() {
   const navigate = useNavigate()
   const [phone, setPhone] = useState('03001234567')
-  const [password, setPassword] = useState('password')
+  const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 

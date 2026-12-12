@@ -6,7 +6,7 @@ import API_BASE from '../config';
 import KPICard from '../components/KPICard';
 import { LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer, CartesianGrid } from 'recharts';
 
-const COLORS = { 'Ahmed Raza': '#0c2340', 'Sara Khan': '#00a86b', 'Bilal Ahmed': '#ff6b35' };
+const COLORS = {};
 const PERIODS = [
   { label: 'Today', value: 'today' },
   { label: 'This Week', value: 'week' },
@@ -72,6 +72,7 @@ const unifiedColor = (v, thr) => pickColor(v, thr && v != null ? v >= thr.unifie
 const presenceColor = (v, thr) => pickColor(v, thr && v != null ? v >= thr.presenceTarget : null);
 const expressionColor = (v, thr) => pickColor(v, thr && v != null ? v >= thr.emotionPositiveRatio : null);
 const responseColor = (v, thr) => pickColor(v, thr && v != null ? v <= thr.responseTimeLimit : null);
+const voiceColor = (v, thr) => pickColor(v, thr && v != null ? v >= thr.voiceSentimentMin : null);
 
 export default function EmployeeDashboard() {
   const thr = useThresholds();
@@ -135,7 +136,7 @@ export default function EmployeeDashboard() {
       }
     } catch (err) {
       console.error('Failed to fetch data:', err);
-      setSummary({ unified_score: 0, presence_rate: 0, avg_response: 0, feedback: 0 });
+      setSummary({ unified_score: null, presence_rate: null, avg_response: null, feedback: null });
     } finally {
       setLoading(false);
     }
@@ -282,7 +283,7 @@ export default function EmployeeDashboard() {
                         <td style={{ padding: '10px 8px', textAlign: 'center' }}>{scoreBox(fmtNum(i.unified_score), unifiedColor(i.unified_score, thr))}</td>
                         <td style={{ padding: '10px 8px', textAlign: 'center' }}>{scoreBox(fmtNum(i.presence_score), presenceColor(i.presence_score, thr))}</td>
                         <td style={{ padding: '10px 8px', textAlign: 'center' }}>{scoreBox(fmtPct(i.emotion), expressionColor(i.emotion, thr))}</td>
-                        <td style={{ padding: '10px 8px', textAlign: 'center' }}>{scoreBox(fmtPct(i.voice), expressionColor(i.voice, thr))}</td>
+                        <td style={{ padding: '10px 8px', textAlign: 'center' }}>{scoreBox(fmtPct(i.voice), voiceColor(i.voice, thr))}</td>
                         <td style={{ padding: '10px 8px', textAlign: 'center' }}>{scoreBox(fmtSec(i.response), responseColor(i.response, thr))}</td>
                         <td onClick={() => i.feedback && window.alert('Rating: ' + i.feedback + ' star(s)\n\n' + (i.comment || 'No comment'))} style={{ padding: '10px 8px', textAlign: 'center', color: '#555', fontSize: '11px', cursor: i.feedback ? 'pointer' : 'default', textDecoration: i.feedback ? 'underline' : 'none' }}>{i.feedback ? `${i.feedback}★` : '—'}</td>
                       </tr>

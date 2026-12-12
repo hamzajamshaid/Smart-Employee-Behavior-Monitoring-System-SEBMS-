@@ -105,8 +105,8 @@ class EmotionAnalyzer:
             return self._result('insufficient_frames', None, counts, frames_sampled, analyzed,
                                 [], frames_no_face, dominant)
 
-        positive = counts.get('neutral', 0) + counts.get('positive', 0)
-        score = round((positive / analyzed) * 100, 2)
+        credit = 100 * counts.get('positive', 0) + 85 * counts.get('neutral', 0)
+        score = round(credit / analyzed, 2)
         return self._result('ok', score, counts, frames_sampled, analyzed, [],
                             frames_no_face, dominant)
 
@@ -168,8 +168,8 @@ class EmotionAnalyzer:
             return self._result('insufficient_frames', None, emotion_counts, frames_sampled,
                                 analyzed, errors, frames_no_face, dominant)
 
-        positive = emotion_counts.get('happy', 0) + emotion_counts.get('neutral', 0)
-        score = round((positive / analyzed) * 100, 2)
+        credit = 100 * emotion_counts.get('happy', 0) + 85 * emotion_counts.get('neutral', 0)
+        score = round(credit / analyzed, 2)
         return self._result('ok', score, emotion_counts, frames_sampled, analyzed, errors,
                             frames_no_face, dominant)
 
@@ -206,6 +206,6 @@ def classify_frame(frame):
         'face': True,
         'label': RESNET_LABELS[idx],
         'probs': {name: round(float(p), 3) for name, p in zip(RESNET_LABELS, probs)},
-        'positive_pct': round(float((probs[1] + probs[2]) * 100), 1),  # neutral + positive, as in the batch score
+        'positive_pct': round(float(0.85 * probs[1] + probs[2]) * 100, 1),  # neutral 85%, positive 100%, as in the batch score
     }
 

@@ -6,7 +6,7 @@ import API_BASE from '../config'
 export default function EmployeeLogin() {
   const navigate = useNavigate()
   const [employeeCode, setEmployeeCode] = useState('EMP001')
-  const [password, setPassword] = useState('password')
+  const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 

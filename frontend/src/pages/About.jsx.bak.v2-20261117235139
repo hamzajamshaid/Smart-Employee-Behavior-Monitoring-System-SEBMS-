@@ -1,0 +1,122 @@
+import { useNavigate } from 'react-router-dom'
+
+const navy = '#0c2340'
+const teal = '#2ec4b6'
+const slate = '#3d5a80'
+const tint = '#e8f1f5'
+const border = '#cfe0ea'
+
+const card = { background: '#fff', border: `1px solid ${border}`, borderRadius: '12px', padding: '24px', boxShadow: '0 4px 14px rgba(12,35,64,0.06)' }
+const grid = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '20px', maxWidth: '1100px', margin: '0 auto' }
+const h2 = { fontSize: '30px', fontWeight: '800', color: navy, margin: '0 0 12px 0', textAlign: 'center' }
+const lead = { fontSize: '16px', color: slate, lineHeight: '1.7', maxWidth: '720px', margin: '0 auto 36px auto', textAlign: 'center' }
+const h3 = { fontSize: '18px', fontWeight: '700', color: navy, margin: '0 0 12px 0' }
+const item = { fontSize: '14px', color: slate, lineHeight: '1.7', margin: '0 0 10px 0' }
+const pad = { padding: '72px 60px' }
+
+const scoring = [
+  'Customer rating (60%): the star rating from the customer, scaled to 100.',
+  'Chat score (40%): starts at full marks and drops by a fixed penalty for each flagged message.',
+  'The quality score is calculated when a customer resolves and rates a ticket.',
+]
+
+const models = [
+  'Sentiment model: a multilingual XLM-RoBERTa model, run in its own Python process so it does not block the web server.',
+  'Flagging rule: a message is flagged when its negative probability reaches 0.8.',
+  'Short messages: messages under 3 words are skipped, because there is too little text to judge.',
+  'Batch cycles: presence, emotion, response time, voice quality, and customer feedback are analyzed on a schedule.',
+]
+
+const stack = [
+  'Frontend: React with Vite, using a navy and teal theme.',
+  'Backend: Flask API with JWT sign-in and role checks for Admin, Employee, and Customer.',
+  'Database: MySQL, storing users, tickets, messages, and analysis results.',
+  'Background analysis: ticket analysis runs in a separate thread, and its progress is saved so the admin page can show a live countdown.',
+]
+
+const workflow = [
+  'A customer opens a ticket, and it is assigned automatically to the active employee with the fewest open tickets.',
+  'Customers and employees exchange messages, with each sender name shown, and the chat refreshes every few seconds.',
+  'When the customer resolves and rates the ticket, the analysis runs and the admin sees the score and any flagged messages.',
+]
+
+const limits = [
+  'The sentiment model is experimental. It can miss clearly rude messages that fall below the 0.8 threshold.',
+  'The weights (60% rating, 40% chat) are fixed in the code and are not set per organization.',
+  'Keyword rules for harmful words are planned but not yet part of the scoring.',
+  'Scores are meant to support human review, not replace it.',
+]
+
+export default function About() {
+  const navigate = useNavigate()
+  return (
+    <div style={{ fontFamily: 'Inter, system-ui, sans-serif', color: navy, background: '#fff' }}>
+      <nav style={{ background: '#fff', borderBottom: `1px solid ${border}`, padding: '14px 60px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', position: 'sticky', top: 0, zIndex: 100 }}>
+        <div style={{ fontSize: '18px', fontWeight: '800', color: navy, cursor: 'pointer' }} onClick={() => navigate('/')}>SEBMS</div>
+        <div style={{ display: 'flex', gap: '10px' }}>
+          <button onClick={() => navigate('/')} style={{ padding: '10px 20px', borderRadius: '6px', border: `1px solid ${navy}`, background: 'transparent', color: navy, fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Home</button>
+          <button onClick={() => navigate('/login')} style={{ padding: '10px 20px', borderRadius: '6px', border: 'none', background: navy, color: '#fff', fontSize: '14px', fontWeight: '600', cursor: 'pointer' }}>Login</button>
+        </div>
+      </nav>
+
+      <section style={{ ...pad, background: `linear-gradient(180deg, ${tint} 0%, #fff 100%)`, textAlign: 'center', paddingBottom: '56px' }}>
+        <h1 style={{ fontSize: '46px', fontWeight: '800', letterSpacing: '-1px', margin: '0 0 16px 0', color: navy }}>About SEBMS</h1>
+        <p style={lead}>
+          SEBMS is a privacy-first system for monitoring customer service performance. It processes interactions in scheduled batches, scores tickets from customer feedback and chat, and gives each role the information it needs.
+        </p>
+      </section>
+
+      <section style={pad}>
+        <h2 style={h2}>How a ticket is scored</h2>
+        <p style={lead}>Every resolved ticket receives a quality score from two parts.</p>
+        <div style={grid}>
+          <div style={card}>
+            <h3 style={h3}>Quality score</h3>
+            {scoring.map(t => <p key={t} style={item}>{t}</p>)}
+          </div>
+          <div style={card}>
+            <h3 style={h3}>Models and analysis</h3>
+            {models.map(t => <p key={t} style={item}>{t}</p>)}
+          </div>
+        </div>
+      </section>
+
+      <section style={{ ...pad, background: tint }}>
+        <h2 style={h2}>Architecture</h2>
+        <p style={lead}>The system is split into a web frontend, an API, and a database.</p>
+        <div style={{ ...grid, gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))' }}>
+          {stack.map(t => (
+            <div key={t} style={{ ...card, borderTop: `4px solid ${teal}` }}>
+              <p style={{ ...item, margin: 0 }}>{t}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section style={pad}>
+        <h2 style={h2}>Roles and workflow</h2>
+        <p style={lead}>Admins, employees, and customers each use their own dashboard.</p>
+        <div style={grid}>
+          <div style={card}>
+            <h3 style={h3}>Workflow</h3>
+            {workflow.map(t => <p key={t} style={item}>{t}</p>)}
+          </div>
+          <div style={card}>
+            <h3 style={h3}>Limitations</h3>
+            {limits.map(t => <p key={t} style={item}>{t}</p>)}
+          </div>
+        </div>
+      </section>
+
+      <section style={{ ...pad, background: navy, textAlign: 'center' }}>
+        <h2 style={{ ...h2, color: '#fff' }}>Sign in to get started</h2>
+        <button onClick={() => navigate('/login')} style={{ padding: '12px 28px', borderRadius: '8px', border: 'none', background: teal, color: navy, fontSize: '15px', fontWeight: '700', cursor: 'pointer', marginTop: '12px' }}>Go to login</button>
+      </section>
+
+      <footer style={{ padding: '28px 60px', borderTop: `1px solid ${border}`, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+        <div style={{ fontSize: '14px', color: slate }}>SEBMS, Smart Employee Behavior Monitoring System</div>
+        <button onClick={() => navigate('/')} style={{ background: 'none', border: 'none', color: navy, fontWeight: '700', cursor: 'pointer', fontSize: '14px' }}>Home</button>
+      </footer>
+    </div>
+  )
+}

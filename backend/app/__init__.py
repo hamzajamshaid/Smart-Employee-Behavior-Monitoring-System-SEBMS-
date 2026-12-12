@@ -93,6 +93,8 @@ def create_app():
         app.register_blueprint(reports_bp, url_prefix='/api')
         from app.routes.interaction_export import interaction_export_bp
         app.register_blueprint(interaction_export_bp, url_prefix='/api')
+        from app.routes.customers_admin import customers_admin_bp
+        app.register_blueprint(customers_admin_bp, url_prefix='/api')
         
         logger.info("✅ All routes registered")
     except ImportError as e:

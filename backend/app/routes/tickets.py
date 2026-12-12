@@ -93,6 +93,12 @@ def get_ticket_analytics():
             
             tickets = session.query(Ticket).all()
             
+            resolved_hours = [
+                (t.updated_at - t.created_at).total_seconds() / 3600
+                for t in tickets
+                if t.status == 'Resolved' and t.created_at and t.updated_at
+            ]
+            avg_hours = round(sum(resolved_hours) / len(resolved_hours), 1) if resolved_hours else None
             response_data = {
                 'total': len(tickets),
                 'open': len([t for t in tickets if t.status == 'Open']),
@@ -102,7 +108,7 @@ def get_ticket_analytics():
                 'high': len([t for t in tickets if t.priority == 'High']),
                 'medium': len([t for t in tickets if t.priority == 'Medium']),
                 'low': len([t for t in tickets if t.priority == 'Low']),
-                'avg_resolution_hours': 24,
+                'avg_resolution_hours': avg_hours,
                 'recent_tickets': []
             }
             
@@ -281,6 +287,7 @@ def update_ticket(ticket_id):
                 return jsonify({'error': 'Request body required'}), 400
             
             # Update fields
+            prev_status = ticket.status
             if 'status' in data:
                 ticket.status = data['status']
             if 'priority' in data:
@@ -294,6 +301,9 @@ def update_ticket(ticket_id):
             
             ticket.updated_at = datetime.utcnow()
             session.commit()
+            if ticket.status == 'Resolved' and prev_status != 'Resolved':
+                from app.services.ticket_analysis import start_analysis
+                start_analysis(current_app._get_current_object(), ticket.id)
             
             return jsonify({
                 'id': ticket.id,
@@ -349,6 +359,8 @@ def customer_rate_ticket(ticket_id):
                 return jsonify({'error': 'Ticket not found'}), 404
             if ticket.status != 'Resolved':
                 return jsonify({'error': 'Only resolved tickets can be rated'}), 400
+            if ticket.customer_rating:
+                return jsonify({'error': 'This ticket has already been rated'}), 409
             stars = (request.get_json() or {}).get('customer_rating')
             if not isinstance(stars, int) or not 1 <= stars <= 5:
                 return jsonify({'error': 'Rating must be 1 to 5'}), 400

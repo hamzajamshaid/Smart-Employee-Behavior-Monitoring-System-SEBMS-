@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { Download, FileText } from 'lucide-react';
 import axios from 'axios';
 import API_BASE from '../config';
+import { useThresholds } from '../hooks/useThresholds';
 import { LineChart, Line, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
-const COLORS = { 'Ahmed Raza': '#0c2340', 'Sara Khan': '#00a86b', 'Bilal Ahmed': '#ff6b35' };
+const COLORS = {};
 const PERIODS = [
   { label: 'This Week', value: 'week' },
   { label: 'This Month', value: 'month' },
@@ -16,6 +17,7 @@ const btnStyle = (active) => ({ padding: '8px 16px', borderRadius: '6px', border
 const cardStyle = { background: '#fff', borderRadius: '10px', padding: '24px', boxShadow: '0 2px 8px rgba(0,0,0,0.08)', border: '1px solid #e8e8e8', transition: 'all 0.2s linear' };
 
 export default function Reports() {
+  const thr = useThresholds();
   const navigate = useNavigate();
   const token = sessionStorage.getItem('token');
   const [employees, setEmployees] = useState([]);
@@ -105,7 +107,7 @@ export default function Reports() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '24px', marginBottom: '24px' }}>
           {employees.map(e => {
             const d = details[e.id];
-            const scoreColor = d?.unified_score >= 80 ? '#10b981' : d?.unified_score >= 65 ? '#f59e0b' : '#ef4444';
+            const scoreColor = d?.unified_score == null ? '#0c2340' : d.unified_score >= (thr?.unifiedScoreMin ?? 60) ? '#10b981' : '#ef4444';
             const boxColor = e.status === 'Active' ? '#10b981' : '#9ca3af';
             return (
               <div key={e.id} style={{ ...cardStyle, borderTop: `4px solid ${boxColor}` }} onMouseEnter={e => (e.currentTarget.style.transform = 'translateY(-2px)', e.currentTarget.style.boxShadow = '0 8px 24px rgba(12,35,64,0.15)')} onMouseLeave={e => (e.currentTarget.style.transform = 'translateY(0)', e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.08)')}>

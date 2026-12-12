@@ -60,15 +60,20 @@ def check_in():
         try:
             from app.models import Attendance, Employee
             
+            from flask_jwt_extended import get_jwt
+            if get_jwt().get('role') != 'Employee':
+                return jsonify({'error': 'Only employee accounts can check in'}), 403
             employee = session.query(Employee).filter_by(id=user_id).first()
             if not employee:
                 return jsonify({'error': 'Employee not found'}), 404
             
-            # Check if already checked in today
-            today = datetime.utcnow().date()
+            # Check if already checked in today (Pakistan day, UTC+5; stored times are UTC)
+            from datetime import timedelta as _td
+            today = (datetime.utcnow() + _td(hours=5)).date()
+            day_start_utc = datetime.combine(today, datetime.min.time()) - _td(hours=5)
             existing = session.query(Attendance).filter(
                 Attendance.employee_id == user_id,
-                Attendance.check_in_time >= datetime.combine(today, datetime.min.time())
+                Attendance.check_in_time >= day_start_utc
             ).first()
             
             if existing and not existing.check_out_time:
